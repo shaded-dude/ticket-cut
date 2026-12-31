@@ -1,0 +1,6 @@
+# Publish only the static site and its documentation.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/README.md

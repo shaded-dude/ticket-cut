@@ -1,0 +1,43 @@
+name: Ticket Cut Pages
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: ticket-cut-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build title lookup from public TMDB files
+        run: |
+          python3 build_index.py
+          cp index.html site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Ticket Cut
+        id: deployment
+        uses: actions/deploy-pages@v4

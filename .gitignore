@@ -4,3 +4,9 @@
 !/.nojekyll
 !/index.html
 !/README.md
+!/build_index.py
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/pages.yml

@@ -13,17 +13,17 @@ Turn full-page movie ticket scans into cropped PNGs. Ticket Cut straightens the 
 
 ## Privacy and offline use
 
-Cropping and text recognition run in your browser. Your scans stay on your device. Enter a title manually to work offline. With **Online title lookup** enabled, Ticket Cut searches [Wikidata](https://www.wikidata.org/) using movie title text and compares release years with the ticket date locally.
+Cropping and text recognition run in your browser. Your scans stay on your device. Leave **Online title lookup** off to enter titles manually. You can also download [index.html](https://github.com/shaded-dude/ticket-cut/raw/refs/heads/main/index.html) and open it in a modern browser without a local server.
 
 ### Search TMDB
 
-Turn on **Online title lookup**. In the movie title editor, type a title in English or its original language. **Search TMDB ↗** opens the movie search on TMDB in a new tab. Copy your chosen title back into Ticket Cut.
+Turn on **Online title lookup**. Ticket Cut checks saved choices, then searches its online TMDB index as it reads each ticket. It compares release years to the ticket date and uses clear matches in filenames. You can also type part of a movie's English or original title to see suggestions right in the editor. No TMDB account or API token is needed.
 
-For in-app results, select **Connect TMDB** and paste your API Read Access Token from [TMDB settings](https://www.themoviedb.org/settings/api). Ticket Cut sends it only to TMDB and keeps it in memory for the current tab. Disconnect or reload to clear it. Avoid sharing your token or committing it to the repository.
+The browser fetches numbered groups of titles from GitHub Pages and ranks them on your device. If a printed title is uncertain, Ticket Cut sends the title text to Wikidata as a backup. Typing in the editor checks the TMDB index. Select **Wikidata** to send a typed search there.
 
-While connected, automatic matching checks saved choices first, followed by TMDB and then Wikidata if needed. Uncertain titles remain available for manual review.
+### Data updates
 
-For offline use, download [index.html](https://github.com/shaded-dude/ticket-cut/raw/refs/heads/main/index.html) and open it in a modern browser. The app includes the OCR engine and English language data, so it needs no local server or build step.
+The Pages workflow builds the index on pushes and is scheduled to refresh it daily. It joins [TMDB daily movie exports](https://developer.themoviedb.org/docs/daily-id-exports) with TMDB metadata from [alanvourch/tmdb-movies-daily-updates](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Ticket Cut selects titles and years, computes ranking weights and groups entries for search. Source downloads stay on the build runner. A failed refresh leaves the last successful site available. Coverage of translated and alternate titles may differ from live TMDB search.
 
 ## Credits
 

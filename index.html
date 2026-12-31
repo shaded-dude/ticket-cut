@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src blob: data:; connect-src https://www.wikidata.org/w/api.php">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src blob: data:; connect-src https://www.wikidata.org/w/api.php https://api.themoviedb.org/3/search/movie https://api.themoviedb.org/3/authentication; form-action 'none'; base-uri 'none'">
 <title>Ticket Cut · Scan studio</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
@@ -200,7 +200,7 @@ body.drag:after{content:"Drop scans or folders here";position:fixed;inset:10px;b
 #batchPanel{max-height:49%;overflow:auto}
 @media(min-width:901px){#desk{grid-template-columns:minmax(210px,22%) 1fr 294px}}
 @media(max-width:900px){#batchPanel{max-height:none}}
-@media(max-width:620px){#filmLayout{grid-template-columns:1fr;gap:12px}#filmScan{padding:8px}#filmPreview{max-height:138px}#filmDialog{padding:14px 16px}#filmResults{height:135px}#dialogHeading{font-size:24px}}
+@media(max-width:620px){#filmLayout{grid-template-columns:1fr;gap:12px}#filmScan{padding:8px}#filmPreview{max-height:138px}#filmDialog{padding:14px 16px}#filmResults{max-height:135px}#dialogHeading{font-size:24px}}
 
 #nameBox textarea{word-break:normal;overflow-wrap:anywhere;field-sizing:content;max-height:90px}
 #config #exportControls{margin-top:auto;position:sticky;bottom:0;background:white;border-top:1px solid var(--line);padding:9px 0 12px;display:flex;flex-direction:column;gap:5px}
@@ -212,10 +212,28 @@ body.drag:after{content:"Drop scans or folders here";position:fixed;inset:10px;b
 .bgChoice:has(input:disabled){opacity:.48;cursor:default}
 #onlineOption{margin-top:9px}
 #onlineHint{margin:5px 0 0;font-size:11px;line-height:1.35}
-#searchRow{display:flex;align-items:stretch;gap:6px}
+#searchRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 #filmQuery{min-width:0}
-#searchWeb{padding:7px 10px;font-size:13px;white-space:nowrap;background:#edf5ef;border-color:#bed6c7;color:var(--mint)}
-#searchWeb:hover{background:#deede3}
+#searchWeb,#searchTmdb{padding:7px 10px;font-size:13px;white-space:nowrap}
+#searchTmdb{background:#edf5ef;border-color:#bed6c7;color:var(--mint)}
+#searchTmdb:hover{background:#deede3}
+#searchRow .tmdbSettings,#drop .tmdbSettings,#names .tmdbSettings{font-size:12px;padding:3px 0;color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+#searchRow .tmdbSettings{margin-left:auto}
+#filmResults .original{display:block;font-size:12px;color:var(--quiet);font-weight:400;margin-top:3px}
+#tmdbDialog{width:min(448px,94vw);padding:21px 24px;color:var(--ink);background:#fffefa;border:none;border-radius:16px;max-height:93dvh;box-shadow:0 18px 95px #231c1866}
+#tmdbDialog::backdrop{background:#24222099}
+#tmdbHeading{font-size:26px}
+#closeTmdb{font-size:23px;line-height:1;padding:4px 8px;background:transparent;border:none}
+#tmdbDialog p{margin:10px 0 14px;font-size:14px;line-height:1.45}
+#tmdbDialog label{font-size:14px;font-weight:600}
+#tmdbKey{display:block;width:100%;margin:6px 0;padding:10px;border:1px solid #c9c4ba;border-radius:7px;min-width:0}
+#tmdbDialog a{font-size:13px;color:var(--mint)}
+#tmdbDialog #tmdbPrivacy{font-size:13px}
+#connectTmdb,#disconnectTmdb{width:100%}
+#tmdbMessage{color:var(--accent)}
+.tmdbCredit{display:flex;gap:12px;font-size:12px;color:var(--quiet);align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:14px;line-height:1.4}
+.tmdbCredit img{width:52px;flex:none;height:auto}
+@media(max-width:430px){#searchRow .tmdbSettings{margin-left:0}#searchWeb,#searchTmdb{padding:6px 8px;font-size:12px}#searchRow .tmdbSettings{font-size:11px}#tmdbDialog{padding:17px}}
 #webStatus{line-height:1.4;overflow-wrap:anywhere}
 #filmResults button span{overflow-wrap:anywhere}
 #filmResults button small{white-space:nowrap}
@@ -245,7 +263,8 @@ body.drag:after{content:"Drop scans or folders here";position:fixed;inset:10px;b
 <label class="bgChoice"><input type="checkbox" id="startOnline" role="switch" aria-describedby="searchHint">Online title lookup</label>
 <label class="bgChoice"><input type="checkbox" id="startTransparent" role="switch">Transparent background</label>
 </div>
-<p class="note" id="searchHint"></p></section>
+<p class="note" id="searchHint"></p>
+<button class="link tmdbSettings" type="button" hidden>Connect TMDB</button></section>
 <p class="note">One ticket per scan. Your scans stay on this device.</p>
 </main>
 <main id="workspace" hidden>
@@ -271,6 +290,7 @@ body.drag:after{content:"Drop scans or folders here";position:fixed;inset:10px;b
 <section id="names"><label class="bgChoice" title="Include the date, movie title, screen and seat in filenames"><input type="checkbox" id="autoName" role="switch" checked>Use ticket details</label>
 <label class="bgChoice" id="onlineOption"><input type="checkbox" id="online" role="switch" aria-describedby="onlineHint">Online title lookup</label>
 <div class="tiny" id="onlineHint"></div>
+<button class="link tmdbSettings" type="button" hidden>Connect TMDB</button>
 <div id="filmRow"><strong id="filmLabel"></strong><div class="between"><span id="filmCode"></span><button id="pickTitle" class="link">Choose title</button></div></div>
 <div class="between"><label for="nameInput">Export filename</label><button class="link" id="resetName" hidden>Reset name</button></div>
 <div id="nameBox"><textarea id="nameInput" rows="2" spellcheck="false" maxlength="135" autocomplete="off"></textarea><span>.png</span></div>
@@ -299,10 +319,14 @@ body.drag:after{content:"Drop scans or folders here";position:fixed;inset:10px;b
  <div id="filmEditor">
  <div id="dialogCode"></div>
  <label for="filmQuery">Movie title</label>
- <div id="searchRow"><input type="text" id="filmQuery" placeholder="Type the full movie title" maxlength="140" autocomplete="off" spellcheck="false">
- <button type="button" id="searchWeb" hidden title="Search Wikidata for this title">Search online</button></div>
+ <input type="text" id="filmQuery" placeholder="Type the full movie title" maxlength="140" autocomplete="off" spellcheck="false">
+ <div id="searchRow" hidden>
+  <button type="button" id="searchTmdb">Search TMDB</button>
+  <button type="button" id="searchWeb">Wikidata</button>
+  <button type="button" class="link tmdbSettings" hidden>Connect TMDB</button>
+ </div>
  <div class="tiny" id="webStatus" role="status" hidden></div>
- <div id="resultsLabel" class="micro" hidden>Wikidata results</div>
+ <div id="resultsLabel" class="micro" hidden>Movie matches</div>
  <div id="filmResults" hidden></div>
  <label id="alsoLabel" hidden><input type="checkbox" id="alsoFilm"><span id="alsoCount"></span></label>
  <label id="rememberLabel" hidden><input type="checkbox" id="rememberFilm">Remember for future online lookups</label>
@@ -313,10 +337,26 @@ body.drag:after{content:"Drop scans or folders here";position:fixed;inset:10px;b
  </div>
  <button type="submit" class="primary" id="useFilm">Use this title</button>
  </div></div>
- <details id="lookupInfo" hidden><summary>About online lookup</summary>
- <p>Ticket Cut checks titles you chose to remember, then sends just the printed title text to <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a>. The date helps rank matches on your device. The text you type stays here unless you click Search online. Saved choices apply only when online lookup is active.</p>
+ <details id="lookupInfo" hidden><summary>About online lookup and credits</summary>
+ <p>Ticket Cut checks saved choices first. If connected, it searches TMDB, then checks Wikidata when a title is uncertain. Otherwise it checks Wikidata. Only the movie title text is used for search. The ticket date helps rank results on this device. Text you type stays here until you click a search button.</p>
+ <div class="tmdbCredit"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTg1LjA0IDEzMy40Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iNjYuNyIgeDI9IjE4NS4wNCIgeTI9IjY2LjciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5MGNlYTEiLz48c3RvcCBvZmZzZXQ9IjAuNTYiIHN0b3AtY29sb3I9IiMzY2JlYzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMGIzZTUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+QXNzZXQgNDwvdGl0bGU+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9IkxheWVyXzEtMiIgZGF0YS1uYW1lPSJMYXllciAxIj48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MS4wNiw2Ni43aDBBMTcuNjcsMTcuNjcsMCwwLDEsNjguNzMsNDloLS4xQTE3LjY3LDE3LjY3LDAsMCwxLDg2LjMsNjYuN2gwQTE3LjY3LDE3LjY3LDAsMCwxLDY4LjYzLDg0LjM3aC4xQTE3LjY3LDE3LjY3LDAsMCwxLDUxLjA2LDY2LjdabTgyLjY3LTMxLjMzaDMyLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTg0LjMsMTcuN2gwQTE3LjY3LDE3LjY3LDAsMCwwLDE2Ni42MywwaC0zMi45QTE3LjY3LDE3LjY3LDAsMCwwLDExNi4wNiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMTMzLjczLDM1LjM3Wm0tMTEzLDk4aDYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTAyLjMsMTE1LjdoMEExNy42NywxNy42NywwLDAsMCw4NC42Myw5OEgyMC43M0ExNy42NywxNy42NywwLDAsMCwzLjA2LDExNS43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjAuNzMsMTMzLjM3Wm04My45Mi00OWg2LjI1TDEyNS41LDQ5aC04LjM1bC04LjksMjMuMmgtLjFMOTkuNCw0OUg5MC41Wm0zMi40NSwwaDcuOFY0OWgtNy44Wm0yMi4yLDBoMjQuOTVWNzcuMkgxNjcuMVY3MGgxNS4zNVY2Mi44SDE2Ny4xVjU2LjJoMTYuMjVWNDloLTI0Wk0xMC4xLDM1LjRoNy44VjYuOUgyOFYwSDBWNi45SDEwLjFaTTM5LDM1LjRoNy44VjIwLjFINjEuOVYzNS40aDcuOFYwSDYxLjlWMTMuMkg0Ni43NVYwSDM5Wm00MS4yNSwwaDI1VjI4LjJIODhWMjFoMTUuMzVWMTMuOEg4OFY3LjJoMTYuMjVWMGgtMjRabS03OSw0OUg5VjU3LjI1aC4xbDksMjcuMTVIMjRsOS4zLTI3LjE1aC4xVjg0LjRoNy44VjQ5SDI5LjQ1bC04LjIsMjMuMWgtLjFMMTMsNDlIMS4yWm0xMTIuMDksNDlIMTI2YTI0LjU5LDI0LjU5LDAsMCwwLDcuNTYtMS4xNSwxOS41MiwxOS41MiwwLDAsMCw2LjM1LTMuMzcsMTYuMzcsMTYuMzcsMCwwLDAsNC4zNy01LjVBMTYuOTEsMTYuOTEsMCwwLDAsMTQ2LDExNS44YTE4LjUsMTguNSwwLDAsMC0xLjY4LTguMjUsMTUuMSwxNS4xLDAsMCwwLTQuNTItNS41M0ExOC41NSwxOC41NSwwLDAsMCwxMzMuMDcsOTksMzMuNTQsMzMuNTQsMCwwLDAsMTI1LDk4SDExMy4yOVptNy44MS0yOC4yaDQuNmExNy40MywxNy40MywwLDAsMSw0LjY3LjYyLDExLjY4LDExLjY4LDAsMCwxLDMuODgsMS44OCw5LDksMCwwLDEsMi42MiwzLjE4LDkuODcsOS44NywwLDAsMSwxLDQuNTIsMTEuOTIsMTEuOTIsMCwwLDEtMSw1LjA4LDguNjksOC42OSwwLDAsMS0yLjY3LDMuMzQsMTAuODcsMTAuODcsMCwwLDEtNCwxLjgzLDIxLjU3LDIxLjU3LDAsMCwxLTUsLjU1SDEyMS4xWm0zNi4xNCwyOC4yaDE0LjVhMjMuMTEsMjMuMTEsMCwwLDAsNC43My0uNSwxMy4zOCwxMy4zOCwwLDAsMCw0LjI3LTEuNjUsOS40Miw5LjQyLDAsMCwwLDMuMS0zLDguNTIsOC41MiwwLDAsMCwxLjItNC42OCw5LjE2LDkuMTYsMCwwLDAtLjU1LTMuMiw3Ljc5LDcuNzksMCwwLDAtMS41Ny0yLjYyLDguMzgsOC4zOCwwLDAsMC0yLjQ1LTEuODUsMTAsMTAsMCwwLDAtMy4xOC0xdi0uMWE5LjI4LDkuMjgsMCwwLDAsNC40My0yLjgyLDcuNDIsNy40MiwwLDAsMCwxLjY3LTUsOC4zNCw4LjM0LDAsMCwwLTEuMTUtNC42NSw3Ljg4LDcuODgsMCwwLDAtMy0yLjczLDEyLjksMTIuOSwwLDAsMC00LjE3LTEuMywzNC40MiwzNC40MiwwLDAsMC00LjYzLS4zMmgtMTMuMlptNy44LTI4LjhoNS4zYTEwLjc5LDEwLjc5LDAsMCwxLDEuODUuMTcsNS43Nyw1Ljc3LDAsMCwxLDEuNy41OCwzLjMzLDMuMzMsMCwwLDEsMS4yMywxLjEzLDMuMjIsMy4yMiwwLDAsMSwuNDcsMS44MiwzLjYzLDMuNjMsMCwwLDEtLjQyLDEuOCwzLjM0LDMuMzQsMCwwLDEtMS4xMywxLjIsNC43OCw0Ljc4LDAsMCwxLTEuNTcuNjUsOC4xNiw4LjE2LDAsMCwxLTEuNzguMkgxNjVabTAsMTQuMTVoNS45YTE1LjEyLDE1LjEyLDAsMCwxLDIuMDUuMTUsNy44Myw3LjgzLDAsMCwxLDIsLjU1LDQsNCwwLDAsMSwxLjU4LDEuMTcsMy4xMywzLjEzLDAsMCwxLC42MiwyLDMuNzEsMy43MSwwLDAsMS0uNDcsMS45NSw0LDQsMCwwLDEtMS4yMywxLjMsNC43OCw0Ljc4LDAsMCwxLTEuNjcuNyw4LjkxLDguOTEsMCwwLDEtMS44My4yaC03WiIvPjwvZz48L2c+PC9zdmc+" alt="TMDB"><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></div>
  </details>
 </form></dialog>
+<dialog id="tmdbDialog" aria-labelledby="tmdbHeading">
+ <div class="between"><h2 id="tmdbHeading">Connect TMDB</h2><button type="button" id="closeTmdb" aria-label="Close">×</button></div>
+ <div id="tmdbSetup">
+  <p>Get movie suggestions inside Ticket Cut and automatically check unmatched tickets. Wikidata stays available as a backup.</p>
+  <label for="tmdbKey">TMDB API Read Access Token</label>
+  <input id="tmdbKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your read token" maxlength="2048" aria-describedby="tmdbPrivacy">
+  <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">Get your token from TMDB ↗</a>
+  <p id="tmdbPrivacy" class="note">Your token goes only to TMDB. Ticket Cut keeps it in memory for this tab until you disconnect or reload. You can also search the TMDB website without a token.</p>
+ </div>
+ <p id="tmdbConnected" hidden>TMDB is connected for this tab. Disconnecting keeps the titles already assigned to your tickets.</p>
+ <p id="tmdbMessage" role="status" hidden></p>
+ <button type="button" class="primary" id="connectTmdb">Connect for this tab</button>
+ <button type="button" id="disconnectTmdb" hidden>Disconnect TMDB</button>
+ <div class="tmdbCredit"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTg1LjA0IDEzMy40Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iNjYuNyIgeDI9IjE4NS4wNCIgeTI9IjY2LjciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5MGNlYTEiLz48c3RvcCBvZmZzZXQ9IjAuNTYiIHN0b3AtY29sb3I9IiMzY2JlYzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMGIzZTUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+QXNzZXQgNDwvdGl0bGU+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9IkxheWVyXzEtMiIgZGF0YS1uYW1lPSJMYXllciAxIj48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MS4wNiw2Ni43aDBBMTcuNjcsMTcuNjcsMCwwLDEsNjguNzMsNDloLS4xQTE3LjY3LDE3LjY3LDAsMCwxLDg2LjMsNjYuN2gwQTE3LjY3LDE3LjY3LDAsMCwxLDY4LjYzLDg0LjM3aC4xQTE3LjY3LDE3LjY3LDAsMCwxLDUxLjA2LDY2LjdabTgyLjY3LTMxLjMzaDMyLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTg0LjMsMTcuN2gwQTE3LjY3LDE3LjY3LDAsMCwwLDE2Ni42MywwaC0zMi45QTE3LjY3LDE3LjY3LDAsMCwwLDExNi4wNiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMTMzLjczLDM1LjM3Wm0tMTEzLDk4aDYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTAyLjMsMTE1LjdoMEExNy42NywxNy42NywwLDAsMCw4NC42Myw5OEgyMC43M0ExNy42NywxNy42NywwLDAsMCwzLjA2LDExNS43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjAuNzMsMTMzLjM3Wm04My45Mi00OWg2LjI1TDEyNS41LDQ5aC04LjM1bC04LjksMjMuMmgtLjFMOTkuNCw0OUg5MC41Wm0zMi40NSwwaDcuOFY0OWgtNy44Wm0yMi4yLDBoMjQuOTVWNzcuMkgxNjcuMVY3MGgxNS4zNVY2Mi44SDE2Ny4xVjU2LjJoMTYuMjVWNDloLTI0Wk0xMC4xLDM1LjRoNy44VjYuOUgyOFYwSDBWNi45SDEwLjFaTTM5LDM1LjRoNy44VjIwLjFINjEuOVYzNS40aDcuOFYwSDYxLjlWMTMuMkg0Ni43NVYwSDM5Wm00MS4yNSwwaDI1VjI4LjJIODhWMjFoMTUuMzVWMTMuOEg4OFY3LjJoMTYuMjVWMGgtMjRabS03OSw0OUg5VjU3LjI1aC4xbDksMjcuMTVIMjRsOS4zLTI3LjE1aC4xVjg0LjRoNy44VjQ5SDI5LjQ1bC04LjIsMjMuMWgtLjFMMTMsNDlIMS4yWm0xMTIuMDksNDlIMTI2YTI0LjU5LDI0LjU5LDAsMCwwLDcuNTYtMS4xNSwxOS41MiwxOS41MiwwLDAsMCw2LjM1LTMuMzcsMTYuMzcsMTYuMzcsMCwwLDAsNC4zNy01LjVBMTYuOTEsMTYuOTEsMCwwLDAsMTQ2LDExNS44YTE4LjUsMTguNSwwLDAsMC0xLjY4LTguMjUsMTUuMSwxNS4xLDAsMCwwLTQuNTItNS41M0ExOC41NSwxOC41NSwwLDAsMCwxMzMuMDcsOTksMzMuNTQsMzMuNTQsMCwwLDAsMTI1LDk4SDExMy4yOVptNy44MS0yOC4yaDQuNmExNy40MywxNy40MywwLDAsMSw0LjY3LjYyLDExLjY4LDExLjY4LDAsMCwxLDMuODgsMS44OCw5LDksMCwwLDEsMi42MiwzLjE4LDkuODcsOS44NywwLDAsMSwxLDQuNTIsMTEuOTIsMTEuOTIsMCwwLDEtMSw1LjA4LDguNjksOC42OSwwLDAsMS0yLjY3LDMuMzQsMTAuODcsMTAuODcsMCwwLDEtNCwxLjgzLDIxLjU3LDIxLjU3LDAsMCwxLTUsLjU1SDEyMS4xWm0zNi4xNCwyOC4yaDE0LjVhMjMuMTEsMjMuMTEsMCwwLDAsNC43My0uNSwxMy4zOCwxMy4zOCwwLDAsMCw0LjI3LTEuNjUsOS40Miw5LjQyLDAsMCwwLDMuMS0zLDguNTIsOC41MiwwLDAsMCwxLjItNC42OCw5LjE2LDkuMTYsMCwwLDAtLjU1LTMuMiw3Ljc5LDcuNzksMCwwLDAtMS41Ny0yLjYyLDguMzgsOC4zOCwwLDAsMC0yLjQ1LTEuODUsMTAsMTAsMCwwLDAtMy4xOC0xdi0uMWE5LjI4LDkuMjgsMCwwLDAsNC40My0yLjgyLDcuNDIsNy40MiwwLDAsMCwxLjY3LTUsOC4zNCw4LjM0LDAsMCwwLTEuMTUtNC42NSw3Ljg4LDcuODgsMCwwLDAtMy0yLjczLDEyLjksMTIuOSwwLDAsMC00LjE3LTEuMywzNC40MiwzNC40MiwwLDAsMC00LjYzLS4zMmgtMTMuMlptNy44LTI4LjhoNS4zYTEwLjc5LDEwLjc5LDAsMCwxLDEuODUuMTcsNS43Nyw1Ljc3LDAsMCwxLDEuNy41OCwzLjMzLDMuMzMsMCwwLDEsMS4yMywxLjEzLDMuMjIsMy4yMiwwLDAsMSwuNDcsMS44MiwzLjYzLDMuNjMsMCwwLDEtLjQyLDEuOCwzLjM0LDMuMzQsMCwwLDEtMS4xMywxLjIsNC43OCw0Ljc4LDAsMCwxLTEuNTcuNjUsOC4xNiw4LjE2LDAsMCwxLTEuNzguMkgxNjVabTAsMTQuMTVoNS45YTE1LjEyLDE1LjEyLDAsMCwxLDIuMDUuMTUsNy44Myw3LjgzLDAsMCwxLDIsLjU1LDQsNCwwLDAsMSwxLjU4LDEuMTcsMy4xMywzLjEzLDAsMCwxLC42MiwyLDMuNzEsMy43MSwwLDAsMS0uNDcsMS45NSw0LDQsMCwwLDEtMS4yMywxLjMsNC43OCw0Ljc4LDAsMCwxLTEuNjcuNyw4LjkxLDguOTEsMCwwLDEtMS44My4yaC03WiIvPjwvZz48L2c+PC9zdmc+" alt="TMDB"><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></div>
+</dialog>
 
 <div id="msg" role="status" hidden></div>
 <script>
@@ -959,7 +999,7 @@ function previewTitle(){
 }
 function drawResults(){
  const web=onlineEnabled(),term=enteredTitle();
- $('searchWeb').hidden=$('webStatus').hidden=$('lookupInfo').hidden=!web;
+ $('searchRow').hidden=$('webStatus').hidden=$('lookupInfo').hidden=!web;
  $('rememberLabel').hidden=!web||!!selectedGroup||!choiceKey(picking);
  const box=$('filmResults');
  box.replaceChildren();
@@ -967,7 +1007,10 @@ function drawResults(){
  $('resultsLabel').hidden=box.hidden=!opts.length;
  for(const rec of opts){
   const row=document.createElement('button'),label=document.createElement('span'),year=document.createElement('small');
-  row.type='button';label.textContent=rec.title;year.textContent=rec.year||'';year.className='webYear';
+  row.type='button';label.textContent=rec.title;year.textContent=[rec.source||'Wikidata',rec.year].filter(Boolean).join(' · ');year.className='webYear';
+  if(rec.original){
+   const alt=document.createElement('span');alt.className='original';alt.textContent=rec.original;label.append(alt);
+  }
   row.append(label,year);row.onclick=()=>{$('filmQuery').value=rec.title;drawResults();$('useFilm').focus()};
   box.append(row);
  }
@@ -978,7 +1021,7 @@ function describeReview(){
  $('dialogHeading').textContent=selectedGroup?'Name selected tickets':a.film?'Change movie title':web?'Choose movie title':'Enter movie title';
  const remaining=reviewingTitles?items.filter(b=>needsFilm(b)&&(!a.job?.pending||b.job===a.job)).length:0;
  const hint=selectedGroup?'Use one movie title for '+selectedGroup.length+' selected tickets. Each keeps its own date, screen and seat.':
-  web?'Enter a movie title or search Wikidata.':'Type the title as you want it to appear in the filename.';
+  web?'Enter a movie title or search TMDB or Wikidata.':'Type the title as you want it to appear in the filename.';
  $('dialogReason').textContent=(remaining>1?remaining+' tickets left. ':'')+hint;
 }
 async function openFilm(a,review=false,group=null){
@@ -1033,6 +1076,7 @@ $('filmForm').onsubmit=async e=>{
  for(const b of updated){b.film=title;b.filmSource='Your choice';b.picked=true;b.override=''}
  $('filmDialog').close();state();
  if(storageError&&$('rememberFilm').checked)message('Your choice is saved for this session. Browser storage is unavailable.');
+ await tmdb.afterChoice();
  await resumeNaming(updated);
  if(reviewingTitles&&!$('filmDialog').open&&!busy&&items.some(needsFilm)&&!a.job?.pending)await openFilm(items.find(needsFilm),true);
 };
@@ -1072,8 +1116,143 @@ $('autoName').onchange=async e=>{
  state();await resumeNaming(items);
 };
 
-// The only network request takes a title string. Dates and the remainder
-// of the OCR result stay in the local ranking and naming code.
+// Credentials are restricted to the two TMDB API endpoints. Never store the
+// token with a scan, in browser storage, in a URL, or in an exported gallery.
+const tmdb=(()=>{
+ const endpoint='https://api.themoviedb.org/3/';
+ const cache=new Map(),requests=new Set();
+ const dialog=$('tmdbDialog'),field=$('tmdbKey'),connect=$('connectTmdb');
+ let token='',attempt=null,cooldown=0,limited=0,recheck=false;
+ const connected=()=>Boolean(token);
+ function forget(){
+  token='';field.value='';cache.clear();cooldown=limited=0;recheck=false;
+  for(const request of requests)request.abort();
+ }
+ async function request(auth,term,controller){
+  const url=new URL(endpoint+(term?'search/movie':'authentication'));
+  if(term)url.search=new URLSearchParams({query:term,language:'en-US',include_adult:'false'});
+  const timer=setTimeout(()=>controller.abort(),6500);
+  requests.add(controller);
+  try{
+   const resp=await fetch(url,{headers:{Authorization:'Bearer '+auth,Accept:'application/json'},
+    cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal});
+   if(resp.status===401||resp.status===403)throw Error('auth');
+   if(resp.status===429){
+    limited=Date.now()+1000*Math.max(30,Number(resp.headers.get('Retry-After'))||60);
+    throw Error('busy');
+   }
+   if(!resp.ok)throw Error('network');
+   const data=await resp.json();
+   if(term?!Array.isArray(data?.results):data?.success!==true)throw Error('network');
+   return data;
+  }finally{clearTimeout(timer);requests.delete(controller)}
+ }
+ function safeText(value){
+  return typeof value==='string'&&value.length<=140&&!/[\u0000-\u001f\u202a-\u202e\u2066-\u2069<>]/.test(value)?value.trim():'';
+ }
+ function movies(rows){
+  const list=[],seen=new Set();
+  for(const item of rows.slice(0,20)){
+   if(!item||item.adult===true)continue;
+   const original=safeText(item.original_title),title=safeText(item.title)||original;
+   const key=filmKey(title),year=Number(/^(\d{4})-/.exec(item.release_date)?.[1])||0;
+   if(!key||seen.has(key+'|'+year))continue;
+   seen.add(key+'|'+year);
+   list.push({title,year,key,original:filmKey(original)===key?'':original,
+    bare:filmKey(title.replace(/^(the|an|a)\s+/i,'')),source:'TMDB'});
+  }
+  return list;
+ }
+ function problem(err){
+  if(err.message==='auth')return 'TMDB rejected the token. Check your API Read Access Token.';
+  if(err.message==='busy')return 'TMDB is busy. Try again later.';
+  return err.name==='AbortError'?'TMDB timed out.':'Couldn’t reach TMDB. Try again later.';
+ }
+ async function search(term,manual=false){
+  const empty=note=>({term,note,records:[]});
+  if(!onlineEnabled()||!token)return empty('TMDB is disconnected.');
+  const key=term.toLowerCase();
+  if(!manual&&cache.has(key))return cache.get(key);
+  if(Date.now()<limited||(!manual&&Date.now()<cooldown))return empty('TMDB is temporarily unavailable.');
+  const controller=new AbortController();
+  try{
+   const data=await request(token,term,controller);
+   if(controller.signal.aborted)return empty('Search canceled.');
+   const records=movies(data.results);
+   const response={term,records,note:records.length?'TMDB results for “'+term+'”':'No movies found on TMDB for “'+term+'”.'};
+   cache.set(key,response);cooldown=0;
+   return response;
+  }catch(err){
+   if(err.message==='auth'){forget();syncOnline()}
+   else if(token)cooldown=Date.now()+30000;
+   return empty(problem(err));
+  }
+ }
+ function note(s){$('tmdbMessage').hidden=!s;$('tmdbMessage').textContent=s}
+ function close(){
+  field.value='';
+  attempt?.abort();attempt=null;
+  connect.disabled=field.disabled=false;
+ }
+ function open(){
+  if(!onlineEnabled()||busy)return;
+  close();note('');
+  $('tmdbHeading').textContent=token?'TMDB connected':'Connect TMDB';
+  $('tmdbSetup').hidden=connect.hidden=!!token;
+  $('tmdbConnected').hidden=$('disconnectTmdb').hidden=!token;
+  dialog.showModal();
+  if(!token)field.focus();
+ }
+ function refresh(){
+  syncOnline();
+  if($('filmDialog').open){dialogSearch=null;describeReview();drawResults()}
+ }
+ field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();connect.click()}};
+ connect.onclick=async()=>{
+  if(attempt||!onlineEnabled())return;
+  const supplied=field.value.trim().replace(/^Bearer\s+/i,'');
+  field.value='';
+  if(!/^[A-Za-z0-9._~-]{35,2048}$/.test(supplied)){
+   note('Paste the long API Read Access Token from your TMDB settings.');field.focus();return;
+  }
+  field.disabled=connect.disabled=true;
+  const controller=attempt=new AbortController();
+  note('Checking your token with TMDB…');
+  try{
+   await request(supplied,'',controller);
+   if(attempt!==controller||!dialog.open||!onlineEnabled())return;
+   token=supplied;
+  }catch(err){
+   if(attempt===controller)note(problem(err));
+   return;
+  }finally{
+   if(attempt===controller){attempt=null;field.disabled=connect.disabled=false}
+  }
+  dialog.close();refresh();
+  if(!$('filmDialog').open)await lookupRemaining();
+  else{
+   // Preserve edits in the open form. Run the rest of the batch after confirmation.
+   recheck=true;
+   if(!enteredTitle()&&printedQuery(picking))await manualSearch('TMDB');
+  }
+ };
+ $('closeTmdb').onclick=()=>{close();dialog.close()};
+ dialog.oncancel=close;
+ dialog.onclose=close;
+ $('disconnectTmdb').onclick=()=>{forget();dialog.close();refresh()};
+ for(const button of document.querySelectorAll('.tmdbSettings'))button.onclick=open;
+ window.addEventListener('pagehide',()=>{close();forget()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+ window.addEventListener('offline',()=>{if(dialog.open){close();dialog.close()}});
+ async function afterChoice(){
+  if(!recheck)return;
+  recheck=false;
+  await lookupRemaining();
+ }
+ return {connected,search,forget,afterChoice};
+})();
+
+// Only movie title text is used as a search query. Dates stay local.
 const webCache=new Map();
 let retryAfter=0,rateLimitedUntil=0;
 function printedQuery(a){
@@ -1138,12 +1317,17 @@ function onlineEnabled(){
 }
 function syncOnline(){
  const details=$('autoName').checked,web=onlineEnabled(),offline=$('online').checked&&navigator.onLine===false;
+ const connected=tmdb.connected();
+ for(const button of document.querySelectorAll('.tmdbSettings')){
+  button.hidden=!web;
+  button.textContent=connected?'TMDB connected':'Connect TMDB';
+ }
  for(const id of ['startOnline','online'])$(id).disabled=!details;
  $('searchHint').textContent=!details?'Keep scanner filenames or edit them individually.':
-  web?'Online lookup sends movie title text to Wikidata. Your scans stay on this device.':
+  web?(connected?'Movie titles go to TMDB first, then Wikidata if needed.':'Auto-search uses Wikidata. Connect TMDB for automatic TMDB matches.'):
   (offline?'You’re offline. ':'')+'Enter movie titles yourself. Ticket Cut adds the date, screen and seat when readable.';
  $('onlineHint').textContent=!details?'Turn on ticket details to use title lookup.':
-  web?'Only movie title text goes to Wikidata.':offline?'You’re offline. Enter movie titles manually.':'Enter titles manually. No online search.';
+  web?(connected?'TMDB first, then Wikidata. Only title text is shared.':'Auto-search sends title text to Wikidata.'):offline?'You’re offline. Enter movie titles manually.':'Enter titles manually. No online search.';
 }
 function rankedMovies(records,query,year){
  const q=filmKey(query);
@@ -1151,7 +1335,8 @@ function rankedMovies(records,query,year){
  return records.map(rec=>{
   const {key,bare}=rec;
   const delta=year&&rec.year?year-rec.year:99;
-  const equal=key===q||bare===q,prefix=key.startsWith(q)||bare.startsWith(q);
+  const original=filmKey(rec.original);
+  const equal=key===q||bare===q||original===q,prefix=key.startsWith(q)||bare.startsWith(q)||original.startsWith(q);
   const score=(equal?105:prefix?85:key.includes(q)?64:0)+(delta===0?25:delta===1?11:delta<0?-36:0);
   return {rec,delta,equal,prefix,score};
  }).sort((a,b)=>b.score-a.score);
@@ -1175,31 +1360,53 @@ async function resolveFilm(a){
  const term=printedQuery(a);
  if(!term)return;
  const progress=$('msg').hidden?'':$('msg').textContent;
- message('Looking up movie on Wikidata…',true);
+ message('Looking up movie on '+(tmdb.connected()?'TMDB':'Wikidata')+'…',true);
  try{
-  a.web=await searchMovies(term);
+  const first=tmdb.connected()?await tmdb.search(term):null;
+  if(!onlineEnabled())return;
+  if(first&&webMatch(a,first.records)){
+   a.web=first;
+  }else{
+   const wiki=await searchMovies(term);
+   if(first){
+    const records=[...first.records],known=new Set(records.map(r=>r.key+'|'+r.year));
+    for(const rec of wiki.records)if(!known.has(rec.key+'|'+rec.year))records.push(rec);
+    a.web={term,records,note:[first.note,wiki.note].join(' · ')};
+   }else a.web=wiki;
+  }
   if(!onlineEnabled())return;
   a.film=webMatch(a,a.web.records);
-  a.filmSource=a.film?'Wikidata':'';
+  a.filmSource=a.film?(a.web.records.find(r=>r.title===a.film)?.source||'Wikidata'):'';
  }finally{message(progress,true)}
 }
 function onlineOptions(term){
  const query=term||printedQuery(picking),key=filmKey(query);
  const result=[dialogSearch,picking.web].find(x=>x&&filmKey(x.term)===key);
- $('searchWeb').disabled=!key||!!result?.pending;
- $('webStatus').textContent=result?.note||(!query?'Type a movie title to search Wikidata.':
-  term?'Search online sends the title you typed to Wikidata.':'Search Wikidata for “'+query+'”.');
+ $('searchWeb').disabled=$('searchTmdb').disabled=!key||!!result?.pending;
+ $('searchTmdb').textContent=tmdb.connected()?'Search TMDB':'Search TMDB ↗';
+ $('searchTmdb').title=tmdb.connected()?'Find movies inside Ticket Cut':'Open the TMDB website in a new tab';
+ $('webStatus').textContent=result?.note||(!query?'Type a title in English or its original language.':
+  tmdb.connected()?'Choose a source to search for “'+query+'”.':'Search TMDB opens a new tab. Copy the movie title back here.');
  return rankedMovies(result?.records||[],query,filmYear(picking)).map(r=>r.rec);
 }
-$('searchWeb').onclick=async()=>{
+async function manualSearch(provider){
  const term=enteredTitle()||printedQuery(picking);
  if(!onlineEnabled()||!filmKey(term))return;
- const job=dialogSearch={term,records:[],pending:true,note:'Searching Wikidata…'};
+ if(provider==='TMDB'&&!tmdb.connected()){
+  const url=new URL('https://www.themoviedb.org/search/movie');
+  url.searchParams.set('query',term);
+  window.open(url.href,'_blank','noopener,noreferrer');
+  $('webStatus').textContent='Copy the movie title from TMDB and paste it here.';
+  return;
+ }
+ const job=dialogSearch={term,records:[],pending:true,note:'Searching '+provider+'…'};
  drawResults();
- const result=await searchMovies(term,true);
+ const result=provider==='TMDB'?await tmdb.search(term,true):await searchMovies(term,true);
  if(job!==dialogSearch||!$('filmDialog').open)return;
  dialogSearch=result;drawResults();
-};
+}
+$('searchWeb').onclick=()=>manualSearch('Wikidata');
+$('searchTmdb').onclick=()=>manualSearch('TMDB');
 // A connection change never initiates a lookup or rewrites existing filenames.
 function connectionChanged(){
  syncOnline();
@@ -1217,17 +1424,21 @@ $('startOnline').onchange=$('online').onchange=async e=>{
  try{localStorage.setItem('ticket-cut:online',on?'on':'off')}catch{}
  syncOnline();
  if(!on){
+  tmdb.forget();
   // Switching explicitly to manual mode keeps all user-entered titles and filenames.
   for(const a of items)if(!a.picked){a.film='';a.filmSource='';a.web=null}
  }
  state();
+ await lookupRemaining();
+};
+async function lookupRemaining(){
  if(!onlineEnabled()||!items.some(needsFilm))return;
  lock(true);
  try{
   for(const a of items.filter(needsFilm))await resolveFilm(a);
  }finally{message('');lock(false);state()}
  await resumeNaming(items);
-};
+}
 ;const waitFrame=()=>new Promise(ok=>setTimeout(ok,0));
 const sides=['top','bottom','left','right'];
 let items=[],selected=null,source=null,edit=false,busy=false,version=0,drag=null,timer;
@@ -1318,7 +1529,7 @@ function checkTicket(a,e){
 $('selectAll').onchange=e=>setChecks(e.target.checked);
 $('unselect').onclick=()=>setChecks(false);
 window.addEventListener('keydown',e=>{
- if(!items.length||busy||$('filmDialog').open||e.target.matches('input:not([type=checkbox]),textarea,[contenteditable=true]'))return;
+ if(!items.length||busy||document.querySelector('dialog[open]')||e.target.matches('input:not([type=checkbox]),textarea,[contenteditable=true]'))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){
   e.preventDefault();setChecks(true);
  }else if(e.key==='Escape'&&marked().length)setChecks(false);
@@ -1526,7 +1737,7 @@ $('folderPicker').onchange=e=>{
 };
 
 window.ondrop=async e=>{
- e.preventDefault();document.body.classList.remove('drag');if(busy||$('filmDialog').open)return;
+ e.preventDefault();document.body.classList.remove('drag');if(busy||document.querySelector('dialog[open]'))return;
  const dropped=[...e.dataTransfer.files],raw=[...e.dataTransfer.items].filter(x=>x.kind==='file');
  // Acquire handles while the drag data store is still readable.
  const legacy=raw.map(x=>x.webkitGetAsEntry?.());
@@ -1768,7 +1979,7 @@ $('clear').onclick=()=>{
 };
 $('choose').onclick=$('add').onclick=()=>$('picker').click();
 $('picker').onchange=e=>{loadFiles([...e.target.files]);e.target.value=''};
-window.onpaste=e=>{if(!$('filmDialog').open&&e.clipboardData?.files.length)loadFiles([...e.clipboardData.files])};
+window.onpaste=e=>{if(!document.querySelector('dialog[open]')&&e.clipboardData?.files.length)loadFiles([...e.clipboardData.files])};
 window.ondragover=e=>{e.preventDefault();if(!busy)document.body.classList.add('drag')};
 window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drag')};
 

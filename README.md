@@ -9,7 +9,20 @@ Turn full-page movie ticket scans into cropped PNGs. Ticket Cut straightens the 
 1. Choose JPEG or PNG scans, or drop a folder into the page. Use one ticket per scan.
 2. Review any uncertain edges or possible duplicates. Adjust the crop or rotate the ticket if needed.
 3. Enter a movie title. To apply one title to several unnamed tickets, check them and choose **Name selected**. Preview the filenames before confirming.
-4. Save a PNG, ZIP, or standalone HTML gallery. Folder imports prepare a ZIP automatically after review.
+4. Optionally choose **Auto-relocate text** to preview corrected print on a ticket, or check several scans and choose **Style selected**.
+5. Save a PNG, ZIP, or standalone HTML gallery. Folder imports prepare a ZIP automatically after review.
+
+## Correcting and styling the print
+
+A small built-in model locates printed fields on supported cinema tickets and helps the OCR reader recheck uncertain text. Reading a ticket for a filename leaves its picture unchanged.
+
+**Auto-relocate text** shows the original beside a proposed layout. Check the movie, theatre, seat, date and showtime under **Ticket text**. The editor can also combine a supported print that runs across two adjoining stubs. If it cannot locate the labels, it skips the scan.
+
+Use **Text styling** to adjust all values or just one field. Choose a font, weight, size, spacing, color, alignment and position, or turn on thermal print. Auto-fit and label locking start on. Clear labels retain their original pixels, and covered ones are redrawn in place. Turning off auto-fit can allow overlaps.
+
+**Save as…** stores formatting presets in this browser, without scans or ticket values. **Style selected** shares formatting while each ticket keeps its own text. Review the selection with **Prev** and **Next**. Only **Apply** changes the images. Use **Restore original text** to undo a ticket’s changes. Adjusting its crop or rotation also resets placement.
+
+Keep the original scan for reference. OCR can make mistakes, and damaged or overlapping QR codes may remain unreadable.
 
 ## Privacy and offline use
 

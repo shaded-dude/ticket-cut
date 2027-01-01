@@ -23,6 +23,12 @@
 !/design/helper/studio.js
 !/design/helper/gallery.js
 !/design/helper/worker.js
+!/design/desktop/
+/design/desktop/*
+!/design/desktop/build.py
+!/design/desktop/Studio.cs
+!/design/desktop/automatic.js
+!/design/desktop/automatic.css
 !/.github/
 /.github/*
 !/.github/workflows/

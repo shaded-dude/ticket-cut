@@ -35,6 +35,14 @@ The scanner passes crops directly between browser tabs. TMDB receives image path
 
 ### Browse the full TMDB gallery
 
+**Automatic galleries on Windows**. [Download the portable x64 studio](https://shaded-dude.github.io/ticket-cut/Poster-Studio-Windows.zip), extract the folder and open **Poster Studio.exe**. Keep the files together. It uses the Microsoft Edge WebView2 runtime that comes with current Windows installations. No extension, API key or clipboard step is needed.
+
+Open **Artwork Browser** on a matched movie. Posters appear as the app reads each public TMDB language group in turn. Use the language filter while it loads, pause or resume, and choose a thumbnail to preview it. The Logos and Backdrops tabs can load their own galleries. Closing the browser stops further requests. Reopening it reuses the session’s results. If TMDB requests browser verification, limits access or changes the gallery, available images stay selectable and the studio reports incomplete results.
+
+The Windows app is for personal, non-commercial use. It contacts TMDB directly with a movie ID, an artwork type and language, and requests images for the preview. No local web server is needed. Files and ticket scans stay on your computer. The Windows version is built from [the desktop sources](design/desktop) and the same studio HTML as the website.
+
+**Browser version**. GitHub Pages supports the indexed posters and the following import options.
+
 1. Choose **Artwork Browser**. **Change film** accepts a title or a TMDB movie or gallery URL. A pasted link matches by numeric movie ID. [Try the Spider-Man example](https://shaded-dude.github.io/ticket-cut/studio.html#tmdb=969681).
 2. Pick **Posters**, **Logos** or **Backdrops**, select a language and click **Search TMDB**. The official movie gallery opens in another tab. Choose **Site default** to use TMDB’s initial language.
 3. On TMDB press **Ctrl+A**, then **Ctrl+C**. Return to the Artwork Browser and press **Ctrl+V**. Use ⌘ on Mac. You can also drag a single image. Repeat for other languages. The browser keeps imported choices for the session and saves the selected artwork in your gallery.

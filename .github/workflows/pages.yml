@@ -13,7 +13,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the portable Windows studio
+        run: |
+          python design/build.py
+          python design/desktop/build.py site/studio.html desktop --archive Poster-Studio-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poster-studio-windows
+          path: Poster-Studio-Windows.zip
+          retention-days: 1
   build:
+    needs: desktop
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,6 +47,10 @@ jobs:
           python3 build_index.py
           python3 design/editions.py
           python3 design/build.py
+      - uses: actions/download-artifact@v5
+        with:
+          name: poster-studio-windows
+          path: site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

@@ -230,6 +230,8 @@ body:has(#posterDialog[open]){overflow:hidden}
 #tmdbStatus,#tmdbGuide{font-size:12px;line-height:1.45;color:#c6cfce;margin-top:9px;overflow-wrap:anywhere}
 #tmdbGuide p{margin:8px 0}
 #tmdbGuide a{color:#92eadb;text-decoration:underline}
+#desktopDownload{display:inline-block;font-size:12px;margin-top:6px;font-weight:600;color:#92eadb}
+#desktopDownload:hover{text-decoration:underline}
 #tmdbGuide{border-bottom:1px solid #32474b}
 @media(max-width:760px){
  #tmdbTools{padding:10px;margin-top:10px}

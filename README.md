@@ -10,7 +10,15 @@ Turn full-page movie ticket scans into cropped PNGs. Ticket Cut straightens the 
 2. Review any uncertain edges or possible duplicates. Adjust the crop or rotate the ticket if needed.
 3. Enter a movie title. To apply one title to several unnamed tickets, check them and choose **Name selected**. Preview the filenames before confirming.
 4. Optionally choose **Auto-relocate text** to preview corrected print on a ticket, or check several scans and choose **Style selected**.
-5. Save a PNG, ZIP, or standalone HTML gallery. Folder imports prepare a ZIP automatically after review.
+5. Save a PNG, ZIP, or HTML gallery. Folder imports prepare a ZIP automatically after review.
+
+## Movie posters in the gallery
+
+Leave **Use ticket details** on, enable **Online title lookup**, then choose **Save gallery**. Ticket Cut pairs each matched film with its TMDB poster. If two movies share a name, use **Change** and select the TMDB result with the right release year before saving. To include a selection, check those tickets and choose **Gallery**.
+
+Open the saved HTML file with an internet connection. It contains your ticket images and requests the linked posters directly from TMDB. No API token is required. Unmatched tickets and those with unavailable posters appear on their own. Galleries saved with online lookup off contain tickets only.
+
+Choose **Tickets only** to hide the posters, or open a card to see the ticket at full size. **Save ticket PNG** downloads just the ticket. The gallery file contains your scans, so share it only with people who should see them.
 
 ## Correcting and styling the print
 
@@ -36,7 +44,7 @@ The browser fetches numbered groups of titles from GitHub Pages and ranks them o
 
 ### Data updates
 
-The Pages workflow builds the index on pushes and is scheduled to refresh it daily. It joins [TMDB daily movie exports](https://developer.themoviedb.org/docs/daily-id-exports) with TMDB metadata from [alanvourch/tmdb-movies-daily-updates](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Ticket Cut selects titles and years, computes ranking weights and groups entries for search. Source downloads stay on the build runner. A failed refresh leaves the last successful site available. Coverage of translated and alternate titles may differ from live TMDB search.
+The Pages workflow builds the index on pushes and is scheduled to refresh it daily. It joins [TMDB daily movie exports](https://developer.themoviedb.org/docs/daily-id-exports) with TMDB metadata from [alanvourch/tmdb-movies-daily-updates](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Ticket Cut selects titles, release years and poster paths, computes ranking weights and groups entries for search. Source downloads stay on the build runner. A failed refresh leaves the last successful site available. Coverage of translated and alternate titles may differ from live TMDB search.
 
 ## Credits
 

@@ -64,16 +64,19 @@ def metadata(path):
         with z.open(name) as f:
             reader = csv.reader(io.TextIOWrapper(f, encoding="utf-8-sig", newline=""))
             header = next(reader)
-            fields = [header.index(k) for k in ("id", "title", "release_date", "vote_count", "original_language")]
+            fields = [header.index(k) for k in ("id", "title", "release_date", "vote_count", "original_language", "poster_path")]
             for row in reader:
                 if len(row) != len(header):
                     continue
-                key, title, date, votes, lang = (row[i] for i in fields)
+                key, title, date, votes, lang, poster = (row[i] for i in fields)
                 if not key.isdigit():
                     continue
                 year = int(date[:4]) if re.match(r"^(18|19|20)\d\d-", date) else 0
                 votes = votes.partition(".")[0]
-                meta[int(key)] = (clean(title), year, int(votes) if votes.isdigit() else 0, lang)
+                # Store only a TMDB image filename. The gallery fetches the image on demand.
+                if not re.fullmatch(r"/[A-Za-z0-9_-]{5,90}\.(?:jpe?g|png|webp)", poster):
+                    poster = ""
+                meta[int(key)] = (clean(title), year, int(votes) if votes.isdigit() else 0, lang, poster)
     if len(meta) < 500_000:
         raise ValueError("Incomplete release data")
     return meta
@@ -96,7 +99,7 @@ def build(dest, export, csv_zip, stamp):
     meta = metadata(csv_zip)
     print(f"Loaded {len(meta):,} metadata records", flush=True)
     groups = [[] for _ in range(513)]
-    count = dated = 0
+    count = dated = illustrated = 0
     with gzip.open(export, "rt", encoding="utf-8") as f:
         for line in f:
             movie = json.loads(line)
@@ -104,7 +107,7 @@ def build(dest, export, csv_zip, stamp):
             if type(mid) is not int or movie.get("adult") is not False or movie.get("video"):
                 continue
             original = clean(movie.get("original_title"))
-            title, year, votes, lang = meta.get(mid, ("", 0, 0, ""))
+            title, year, votes, lang, poster = meta.get(mid, ("", 0, 0, "", ""))
             if original and (lang == "en" or title.startswith("Untitled ")):
                 title = original
             title = title or original
@@ -122,19 +125,21 @@ def build(dest, export, csv_zip, stamp):
                 for word in title.split()[1:7]:
                     if len(word) >= 4 and word.casefold() not in {"from", "with", "that", "this", "into"}:
                         slots.add(prefix(word))
-            row = [mid, title, year, original, weight]
+            # Append the optional path so older clients can read these same groups.
+            row = [mid, title, year, original, weight, poster]
             for number in slots:
                 groups[number].append(row)
             count += 1
             dated += bool(year)
-    if count < 500_000 or dated < 400_000:
+            illustrated += bool(poster)
+    if count < 500_000 or dated < 400_000 or illustrated < 200_000:
         raise ValueError("Incomplete TMDB index")
     dest.mkdir(exist_ok=True, parents=True)
     for i, rows in enumerate(groups):
         rows.sort(key=lambda row: row[1])
         raw = json.dumps([stamp, rows], ensure_ascii=False, separators=(",", ":")).encode()
         (dest / f"{i}.bin").write_bytes(gzip.compress(raw, compresslevel=5, mtime=0))
-    print(f"TMDB {stamp}: {count:,} movies, {dated:,} dated, {len(groups)} lookup files", flush=True)
+    print(f"TMDB {stamp}: {count:,} movies, {dated:,} dated, {illustrated:,} with posters, {len(groups)} lookup files", flush=True)
 
 
 if __name__ == "__main__":

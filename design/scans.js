@@ -24,7 +24,17 @@ function useFilm(c,f){
 }
 async function readFields(c,canvas,initial=false){
  const scan=c.scan;
- const auto=await recognize(canvas,{cut:false});
+ let auto=await recognize(canvas,{cut:false});
+ if(!auto?.title||!auto?.date){
+  // Printed text sometimes runs across two adjoining stubs. Read the
+  // scanner's layout analysis without applying its print edits to the scan.
+  const plan=await recognize(canvas,{cut:false},true);
+  if(plan?.values){
+   const v=plan.values;
+   const date=/^\d\d\/\d\d\/\d{4}$/.test(v.date)?v.date.split('/').reverse().join('-'):'';
+   auto={...v,...auto,title:auto?.title||v.title||'',date:auto?.date||date};
+  }
+ }
  scan.fields=auto||{};
  scan.query=printedQuery({auto})||'';
  const a={auto:{...auto,date:scan.namedDate||auto?.date||''}};

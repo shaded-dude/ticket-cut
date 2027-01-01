@@ -14,7 +14,7 @@ function notice(text,hold=false){
  if(!hold)toastTimer=setTimeout(()=>$('status').hidden=true,4600);
 }
 function active(c){
- // Only film identifiers are used by artwork providers. Never send a filename or scan.
+ // MetaHub receives only IMDb identifiers for enabled batches or the built-in sample.
  return allowMeta||c.demo?c:{...c,imdb:''};
 }
 function historyFor(c){
@@ -23,7 +23,7 @@ function historyFor(c){
 }
 function state(c){
  return {title:c.title,date:c.date,caption:c.caption,poster:c.poster,imdb:c.imdb,filmId:c.filmId,
-  cover:c.cover,extra:c.extra,preferPoster:c.preferPoster,style:{...c.style}};
+  filmName:c.filmName,art:{...c.art},cover:c.cover,extra:c.extra,preferPoster:c.preferPoster,style:{...c.style}};
 }
 function saveEdit(c=card(),key=''){
  const h=historyFor(c),t=Date.now();
@@ -160,12 +160,13 @@ function draw(){
   const c=card(),width=Math.min(1900,Math.max(920,Math.round(preview.clientWidth*1.55)));
   boxes=Art.render(preview,c,media,width);
   const notes=[];
-  if(media.scene)notes.push('MetaHub backdrop');
-  else if(media.poster)notes.push('TMDB poster');
+  if(media.scene)notes.push((c.art.backdrop?.source||'MetaHub')+' backdrop');
+  else if(media.poster)notes.push(media.backup?'Original poster · choice unavailable':(c.art.poster?.source||'TMDB')+' poster');
   else notes.push('Choose a film for artwork');
   if(c.style.mode==='logo'||c.style.mode==='white'){
-   notes.push(media.logo?'Movie logo':known(c)&&!active(c).imdb?'Logos off':'No logo · using text');
+   notes.push(media.logo?'Movie logo · '+(c.art.logo?.source||'MetaHub'):known(c)&&!active(c).imdb?'Logos off':'No logo · using text');
   }
+  if(c.art.backdrop&&!media.scene&&c.style.layout==='cinema'&&!c.preferPoster)notes.push('Backdrop unavailable');
   $('artState').textContent=notes.join(' · ');
  });
 }
@@ -265,7 +266,7 @@ function identify(c){
 function clean(c){
  if(!c||typeof c.ticket!=='string'||!/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(c.ticket))throw Error('Expected a ticket PNG, JPEG or Ticket Cut poster gallery.');
  const text=(v,n)=>typeof v==='string'?v.slice(0,n):'';
- return {ticket:c.ticket,style:Art.style(c.style),title:text(c.title,140),caption:text(c.caption,96),
+ return {ticket:c.ticket,art:Art.cleanArt(c.art),filmName:text(c.filmName||c.title,140),style:Art.style(c.style),title:text(c.title,140),caption:text(c.caption,96),
   date:/^\d{4}-\d\d-\d\d$/.test(c.date)?c.date:'',poster:posterPath(c.poster),
   filmId:Number.isSafeInteger(c.filmId)&&c.filmId>0?c.filmId:0,
   extra:Array.isArray(c.extra)?c.extra.slice(0,50).map(posterPath).filter(Boolean):[],
@@ -293,7 +294,7 @@ async function add(batch){
  async function worker(){
   while(queue.length){
    const c=queue.shift(),f=await identify(c);
-   if(f){c.filmId=f.id;c.poster=c.poster||f.poster;c.cover=c.cover||f.poster;c.imdb=f.imdb}
+   if(f){c.filmName=f.title;c.filmId=f.id;c.poster=c.poster||f.poster;c.cover=c.cover||f.poster;c.imdb=f.imdb}
   }
  }
  await Promise.all(Array.from({length:Math.min(batch.length,3)},worker));

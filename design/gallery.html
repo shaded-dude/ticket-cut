@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https://image.tmdb.org/t/p/ https://images.metahub.space/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https://image.tmdb.org/t/p/ https://images.metahub.space/ https://upload.wikimedia.org/wikipedia/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>My movie tickets · Ticket Cut</title>
 <style>
 *{box-sizing:border-box}
@@ -79,7 +79,8 @@ nav button:hover,.bar button:hover{background:#fff2}
 </div></div>
 <section id="grid" aria-label="Movie tickets"></section>
 <footer><div id="hint">Select a ticket for a closer look. Use ← and → to browse.</div>
-<div class="credits" aria-label="Credits"><img src="TMDB_LOGO_SRC" alt="TMDB"><div>Logos and backdrops from MetaHub. Movie posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</div></div></footer>
+<div class="credits" aria-label="Credits"><img src="TMDB_LOGO_SRC" alt="TMDB"><div>Artwork from TMDB and MetaHub. This product uses the TMDB API but is not endorsed or certified by TMDB.</div></div></footer>
+<div id="artCredits" style="font-size:12px;padding-bottom:24px;overflow-wrap:anywhere"></div>
 </main>
 <dialog id="modal" aria-label="Ticket viewer">
 <div class="bar"><span id="index" class="num"></span><span id="caption"></span><button id="switch">View ticket</button><button id="close">Close ×</button></div>
@@ -91,6 +92,18 @@ nav button:hover,.bar button:hover{background:#fff2}
 RENDERER_JS
 const $=id=>document.getElementById(id),cards=JSON.parse($('records').textContent);
 $('records').remove();
+const credited=new Set();
+for(const c of cards){
+ c.art=Art.cleanArt(c.art);
+ for(const a of Object.values(c.art)){
+  if(!a.file||credited.has(a.url))continue;
+  credited.add(a.url);
+  const link=document.createElement('a');
+  link.href=Art.attribution(a);link.rel='noopener noreferrer';link.target='_blank';
+  link.textContent=[a.source,a.file,a.credit,'View original and license ↗'].filter(Boolean).join(' · ');
+  link.style.display='block';$('artCredits').append(link);
+ }
+}
 const grid=$('grid'),modal=$('modal'),viewer=$('viewer'),large=$('large');
 const fmt=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
 const pad=n=>String(n).padStart(2,'0');

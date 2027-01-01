@@ -1,4 +1,4 @@
-"""Collect alternate TMDB poster paths for the titles already in the public index."""
+"""Collect TMDB poster and backdrop paths for films in the public title index."""
 import csv
 import gzip
 import io
@@ -34,18 +34,29 @@ def paths(archive):
             header = next(rows)
             id_col = header.index('id')
             poster_col = header.index('poster_path')
+            backdrop_col = header.index('backdrop_path') if 'backdrop_path' in header else None
             external_col = header.index('imdb_id')
             for row in rows:
                 if len(row) != len(header) or not row[id_col].isdigit():
                     continue
                 poster = row[poster_col]
-                if PATH.fullmatch(poster):
-                    yield int(row[id_col]), row[external_col], poster
+                backdrop = row[backdrop_col] if backdrop_col is not None else ''
+                if PATH.fullmatch(poster) or PATH.fullmatch(backdrop):
+                    yield int(row[id_col]), row[external_col], poster, backdrop
+
+
+def write_groups(base, name, groups):
+    out = base / name
+    out.mkdir(parents=True, exist_ok=True)
+    for i, group in enumerate(groups):
+        raw = json.dumps(group, separators=(',', ':')).encode()
+        (out / f'{i}.bin').write_bytes(gzip.compress(raw, compresslevel=5, mtime=0))
 
 
 def build(base, sources, history=None):
     # The daily title index has already excluded adult titles and non-film records.
     movies = {}
+    scenes = {}
     for i in range(513):
         _, rows = json.loads(gzip.decompress((base / f'{i}.bin').read_bytes()))
         for row in rows:
@@ -64,6 +75,8 @@ def build(base, sources, history=None):
                     if not movie or (imdb and movie[0] and imdb != movie[0]):
                         continue
                     for path in paths_old:
+                        if path.startswith('b:') and PATH.fullmatch(path[2:]):
+                            scenes.setdefault(int(key), []).append(path[2:])
                         if PATH.fullmatch(path) and path not in movie[1]:
                             movie[1].append(path)
         except (OSError, EOFError, ValueError, StopIteration):
@@ -79,14 +92,18 @@ def build(base, sources, history=None):
                     archive = Path(tmp) / 'movies.zip'
                     fetch(*entry, archive)
                 extra = 0
-                for mid, imdb, path in paths(archive):
+                for mid, imdb, path, backdrop in paths(archive):
                     movie = movies.get(mid)
                     if not movie:
                         continue
                     known, posters = movie
                     if known and imdb.startswith('tt') and known != imdb:
                         continue
-                    if path not in posters:
+                    if PATH.fullmatch(backdrop):
+                        options = scenes.setdefault(mid, [])
+                        if backdrop not in options:
+                            options.insert(0, backdrop)
+                    if PATH.fullmatch(path) and path not in posters:
                         posters.append(path)
                         extra += 1
                 print(f'{entry} added {extra:,} distinct paths', flush=True)
@@ -99,18 +116,20 @@ def build(base, sources, history=None):
         with gzip.open(history, 'wt', encoding='ascii', compresslevel=3) as f:
             print(json.dumps(sorted(done)), file=f)
             for mid, (imdb, posters) in movies.items():
-                if posters:
-                    print('|'.join([str(mid), imdb, *posters[:12]]), file=f)
-    out = base / 'posters'
-    out.mkdir(parents=True, exist_ok=True)
+                if posters or mid in scenes:
+                    wide = ['b:' + path for path in scenes.get(mid, [])[:8]]
+                    print('|'.join([str(mid), imdb, *posters[:12], *wide]), file=f)
     groups = [{} for _ in range(COUNT)]
     for mid, (_, posters) in movies.items():
         if len(posters) > 1:
             groups[mid % COUNT][mid] = posters[:12]
-    for i, group in enumerate(groups):
-        raw = json.dumps(group, separators=(',', ':')).encode()
-        (out / f'{i}.bin').write_bytes(gzip.compress(raw, compresslevel=5, mtime=0))
+    write_groups(base, 'posters', groups)
     print(f'{sum(map(len, groups)):,} films with multiple TMDB poster paths', flush=True)
+    groups = [{} for _ in range(COUNT)]
+    for mid, backdrops in scenes.items():
+        groups[mid % COUNT][mid] = backdrops[:8]
+    write_groups(base, 'backdrops', groups)
+    print(f'{len(scenes):,} films with TMDB backdrops', flush=True)
 
 
 if __name__ == '__main__':

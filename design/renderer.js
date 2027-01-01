@@ -38,18 +38,60 @@ const Art=(()=>{
   }
   return task;
  }
+ // Restrict imported gallery records to supported artwork providers and raster files.
+ const editions=['en','th','zh','ko','ja','es','fr','de','pt','it','id','vi','ru','hi'];
+ const validPath=p=>typeof p==='string'&&/^\/[a-zA-Z0-9_-]{5,90}\.(?:jpe?g|png|webp)$/.test(p);
+ function cleanChoice(a,kind){
+  if(!a||typeof a!=='object')return null;
+  const source=a.source;
+  const lang=typeof a.lang==='string'&&/^[a-z]{2,3}$/.test(a.lang)?a.lang:'';
+  if(source==='TMDB'&&validPath(a.path))return {source,path:a.path,lang};
+  if(source==='MetaHub'&&kind!=='poster')return {source};
+  if(source==='Upload'&&typeof a.url==='string'&&a.url.length<=17000000&&
+   /^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(a.url))return {source,url:a.url,lang};
+  if(['Commons','Wikipedia'].includes(source)&&typeof a.url==='string'&&a.url.length<1800&&
+     /^https:\/\/upload\.wikimedia\.org\/wikipedia\/(?:commons|[a-z]{2})\/(?:thumb\/)?[a-f0-9]\/[a-f0-9]{2}\/[^\s?#\\]+\.(?:jpe?g|png|webp)$/i.test(a.url)&&
+     !a.url.includes('..')&&typeof a.file==='string'&&a.file.length<=300){
+   if(source==='Wikipedia'&&!editions.includes(lang))return null;
+   return {source,url:a.url,lang,file:a.file,credit:String(a.credit||'').slice(0,280)};
+  }
+  return null;
+ }
+ function cleanArt(raw){
+  const out={};
+  for(const key of ['poster','backdrop','logo']){
+   const choice=cleanChoice(raw?.[key],key);
+   if(choice)out[key]=choice;
+  }
+  return out;
+ }
+ function attribution(a){
+  const host=a.source==='Commons'?'commons.wikimedia.org':a.lang+'.wikipedia.org';
+  return 'https://'+host+'/wiki/File:'+encodeURIComponent(a.file.replaceAll(' ','_'));
+ }
+ function artURL(c,kind,a){
+  if(a?.source==='TMDB'&&validPath(a.path)){
+   const size=kind==='logo'?'original':kind==='backdrop'?'w1280':'w780';
+   return 'https://image.tmdb.org/t/p/'+size+a.path;
+  }
+  if(a?.source==='MetaHub'&&/^tt[0-9]{7,10}$/.test(c.imdb)&&kind!=='poster'){
+   return 'https://images.metahub.space/'+(kind==='logo'?'logo':'background')+'/medium/'+c.imdb+'/img';
+  }
+  return a?.url||'';
+ }
  function sources(c,s){
-  const publicID=/^tt[0-9]{7,10}$/.test(c.imdb)?c.imdb:'';
-  const meta=type=>publicID?'https://images.metahub.space/'+type+'/medium/'+publicID+'/img':'';
-  const poster=/^\/[a-zA-Z0-9_-]{5,90}\.(?:jpe?g|png|webp)$/.test(c.poster)?'https://image.tmdb.org/t/p/w780'+c.poster:'';
+  const art=c.art||{},meta={source:'MetaHub'};
+  const poster=artURL(c,'poster',art.poster||{source:'TMDB',path:c.poster});
   const logo=s.mode==='logo'||s.mode==='white';
-  return {poster,scene:s.layout==='cinema'&&!c.preferPoster?meta('background'):'',logo:logo?meta('logo'):''};
+  return {poster,scene:s.layout==='cinema'&&!c.preferPoster?artURL(c,'backdrop',art.backdrop||meta):'',
+   logo:logo?artURL(c,'logo',art.logo||meta):''};
  }
  async function load(c,s){
   const urls=sources(c,s);
   const [ticket,poster,scene,logo]=await Promise.all([image(c.ticket),image(urls.poster),image(urls.scene),image(urls.logo)]);
-  const backup=!poster&&c.cover&&c.cover!==c.poster?await image(sources({...c,poster:c.cover},s).poster):null;
-  return {ticket,poster:poster||backup,scene,logo};
+  const cover=artURL(c,'poster',{source:'TMDB',path:c.cover});
+  const backup=!poster&&cover&&cover!==urls.poster?await image(cover):null;
+  return {ticket,poster:poster||backup,scene,logo,backup:!!backup};
  }
  function fitText(ctx,text,w,h,size,face,maxLines){
   let lines=[];
@@ -164,5 +206,5 @@ const Art=(()=>{
   }
   return boxes;
  }
- return {style,defaults,load,render,ratio,sources,clamp};
+ return {style,defaults,load,render,ratio,sources,clamp,image,artURL,cleanChoice,cleanArt,attribution,editions};
 })();

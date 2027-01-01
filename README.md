@@ -19,11 +19,19 @@ Paste a ticket image with **Ctrl+V** or **⌘V**, drop images onto the editor, o
 
 You can also check tickets in the scanner and click **Poster Studio ↗** to send those crops to a new tab. With nothing checked, it takes the whole batch. Use **Add tickets** to reopen a saved poster gallery. Your first import replaces the sample card.
 
-1. Pick an image under **Posters**. Poster Studio checks the matched movie’s TMDB ID for earlier and alternative covers, discards unavailable previews and filters out visually identical copies. Availability varies. Use **More posters** to browse the movie on TMDB, then drag a poster or paste its image address into that dialog. Select **Use online logos** once for the batch to load title art and backdrops from MetaHub. If a film has no logo, the printed title takes its place.
+1. Open **Artwork Browser** to choose a poster, logo or backdrop. Select an image to preview it with your ticket. **View image** shows the artwork by itself. Confirm with **Use poster**, **Use logo** or **Use backdrop**. You can apply the choice to every ticket with the same movie ID. Choosing a backdrop switches to Cinema. Each artwork type keeps its own selection.
 2. Choose **Split**, **Cinema** or **Stub**. Drag the scan, title, date or artwork in the preview. Adjust the format, lettering, caption, date, ticket angle and size. Open **Artwork & color** to adjust the image and colors. Only the original scan shows its printed screen and seat.
 3. Choose **Apply design to all** to share the layout and styling while keeping each film, date and caption. **Save PNG** renders the current design at 2400 pixels wide. **ZIP** renders the batch. **Save gallery** creates an HTML gallery with the editable settings and original ticket images.
 
-Poster Studio is an online tool. The scanner passes crops directly between browser tabs. TMDB receives poster paths and enabling logos sends public IMDb movie IDs to MetaHub. The ticket images stay on your device. Saved galleries request the selected artwork again when opened. Check the preview before exporting, as coverage varies by film.
+### Artwork sources
+
+Poster Studio works online without a personal API key. Filter by source or language, or sort by the resolution of the images the editor receives. The browser checks availability and filters out visually similar copies. Choices vary by movie.
+
+- **TMDB** supplies posters and backdrops from a daily index of current and earlier image paths. **Use online logos** enables MetaHub logos and backgrounds for the batch. Missing logos fall back to the title.
+- **Search Wikimedia** checks Wikidata for matching film IDs, follows links to English and Thai Wikipedia, and looks for additional files on Wikimedia Commons. Check the thumbnails before applying a title search result. Under Posters, **Find more editions** checks up to twelve additional Wikipedia editions for a linked movie. Language tags refer to the article. Use the file links to review credits and usage terms.
+- **More sources & imports** links to the full TMDB gallery and external sites including Fanart.tv, The Poster Database, MediUX, MoviePosterDB and TheTVDB. Bring artwork from these sites into the active tab by pasting or dropping images or choosing **Add images**. You can also paste several TMDB image addresses at once. Files can be PNG, JPEG or WebP, up to 12 MB each.
+
+The scanner passes crops directly between browser tabs. TMDB receives image paths. Enabling MetaHub shares public IMDb movie IDs. A Wikimedia search sends the displayed movie query and requests related public pages and images. Ticket scans stay on your device. Saved galleries contain your scans and any selected images you uploaded. They retrieve selected online artwork when opened.
 
 ## Quick gallery from the scanner
 
@@ -61,7 +69,7 @@ The Pages workflow builds the index on pushes and is scheduled to refresh it dai
 
 ### Building the pages
 
-Run `python3 design/build.py` from the repository root to assemble both HTML pages in `site/`. The scanner's bundled viewer and the designer use the same `design/renderer.js` and `design/gallery.html`. Run `python3 build_index.py` to build the lookup files in `site/lookup/v1/`, followed by `python3 design/editions.py` for the alternate poster index.
+Run `python3 design/build.py` from the repository root to assemble both HTML pages in `site/`. The scanner's bundled viewer and the designer use the same `design/renderer.js` and `design/gallery.html`. Run `python3 build_index.py` to build the lookup files in `site/lookup/v1/`, followed by `python3 design/editions.py` for the poster and backdrop indexes.
 
 Additional poster paths come from previous versions of the daily dataset and [Asaniczka’s Full TMDB Movies Dataset](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies), available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). The index stores movie IDs and TMDB image paths. Poster images load online.
 

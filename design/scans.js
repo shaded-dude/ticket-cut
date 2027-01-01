@@ -19,8 +19,9 @@ function samePrint(c){
  return items.filter(x=>x!==c&&!x.filmId&&x.scan&&choiceKey({auto:x.scan.fields})===code);
 }
 function useFilm(c,f){
- c.filmId=f.id;c.title=f.title;c.cover=c.poster=f.poster;c.imdb=f.imdb;
- c.extra=[];c.preferPoster=false;
+ if(c.filmId!==f.id){c.art={};c.extra=[];c.preferPoster=false}
+ else if(c.filmId){c.filmName=c.title=f.title;return}
+ c.filmId=f.id;c.filmName=c.title=f.title;c.cover=c.poster=f.poster;c.imdb=f.imdb;
 }
 async function readFields(c,canvas,initial=false){
  const scan=c.scan;

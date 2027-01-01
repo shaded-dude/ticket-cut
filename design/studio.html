@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data: blob: https://image.tmdb.org/t/p/ https://images.metahub.space/; connect-src https://shaded-dude.github.io/ticket-cut/lookup/v1/; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data: blob: https://image.tmdb.org/t/p/ https://images.metahub.space/ https://upload.wikimedia.org/wikipedia/; connect-src https://commons.wikimedia.org/w/api.php https://www.wikidata.org/w/api.php https://*.wikipedia.org/w/api.php https://shaded-dude.github.io/ticket-cut/lookup/v1/; form-action 'none'; base-uri 'none'">
 <title>Poster Studio · Ticket Cut</title>
 <style>STUDIO_CSS</style></head>
 <body>
@@ -33,12 +33,12 @@
    <button id="unmatched" hidden>Choose a matching film</button>
   </div>
   <div id="posterShelf">
-   <div class="row"><span class="label">Posters</span><button id="moreArt" class="sub">More posters ↗</button></div>
+   <button id="moreArt" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="10" rx="1"/><rect x="12" y="2" width="6" height="5" rx="1"/><rect x="2" y="15" width="7" height="3" rx="1"/><rect x="12" y="10" width="6" height="8" rx="1"/></svg>Artwork Browser <span>›</span></button>
    <div id="variants" role="group" aria-label="Poster choices"></div>
    <div id="posterHint" role="status"></div>
   </div>
   <div id="consent" hidden>
-   <p>To fetch logos and backdrops, MetaHub needs public IMDb IDs for these films. Your tickets stay here.</p>
+   <p>Enable MetaHub for extra logos and backdrops. It receives IMDb film IDs for this batch. Your tickets stay here.</p>
    <button id="enable">Use online logos</button>
   </div>
  </section>
@@ -68,7 +68,7 @@
    <div id="artControls"></div>
    <button id="center">Reset positions</button>
    <label class="check"><input type="checkbox" id="artwork"> Use MetaHub logos &amp; backdrops</label>
-   <small>TMDB supplies posters. MetaHub receives public IMDb movie IDs when artwork is enabled.</small>
+   <small>TMDB supplies posters and backdrops. MetaHub receives public IMDb movie IDs when artwork is enabled.</small>
   </div>
  </details>
  <div class="credit"><img src="TMDB_LOGO_SRC" alt="TMDB"><small>This product uses the TMDB API but is not endorsed or certified by TMDB. Logos and backdrops from MetaHub. Additional paths from <a href="https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies" target="_blank" rel="noopener">Asaniczka’s TMDB dataset</a> under <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener">ODC-By</a>.</small></div>
@@ -105,15 +105,66 @@
  <div class="row"><button id="rescan">Read again</button><button class="accent" id="doneScan">Done</button></div>
 </dialog>
 <dialog id="posterDialog" aria-labelledby="posterTitle">
- <div class="row"><h2 id="posterTitle">Choose a poster</h2><button class="sub" id="closePosters" aria-label="Close">✕</button></div>
- <p id="posterMovie"></p>
- <div id="posterGrid"></div>
- <div id="moreLinks">
-  <a id="browse" target="_blank" rel="noopener noreferrer">Browse this film on TMDB ↗</a>
-  <p>Copy a TMDB poster’s image address and paste it here. You can also drag a TMDB poster into this window.</p>
-  <form id="addPoster"><input id="posterURL" aria-label="TMDB poster link" type="url" placeholder="https://image.tmdb.org/t/p/…" required><button class="accent">Add poster</button></form>
-  <div id="posterResult" role="status"></div>
+ <div class="artTop row">
+  <div><h2 id="posterTitle">Artwork <em>Browser</em></h2><div id="posterMovie"></div></div>
+  <button id="closePosters" aria-label="Close artwork browser" autofocus>✕</button>
  </div>
+ <div class="artTabs" role="group" aria-label="Artwork type">
+  <button data-kind="poster">Posters <span></span></button>
+  <button data-kind="logo">Logos <span></span></button>
+  <button data-kind="backdrop">Backdrops <span></span></button>
+ </div>
+ <div class="artBody">
+  <div class="artCatalog">
+   <div class="artFilters">
+    <select id="artSource" aria-label="Artwork source"></select>
+    <select id="artLanguage" aria-label="Artwork or article language"></select>
+    <select id="artSort" aria-label="Sort artwork"><option value="best">Recommended</option><option value="size">Largest first</option><option value="provider">By source</option></select>
+   </div>
+   <div id="posterGrid" role="group" aria-label="Available artwork"></div>
+   <div id="artMessage" role="status"></div>
+   <div id="artExtras">
+    <div id="metaOffer" hidden><button id="artMeta">Enable MetaHub</button><small>Share IMDb film IDs for this batch to load extra logos and backdrops.</small></div>
+    <div class="wikiLine"><button id="wikiSearch">Search Wikimedia</button><small id="wikiHint"></small></div>
+    <div id="wikiState" role="status"></div>
+    <div id="wikiMore" hidden>
+     <small>Look for posters in other Wikipedia editions. The language tag identifies the article.</small>
+     <button id="wikiOther">Find more editions</button>
+    </div>
+    <details id="moreLinks">
+     <summary>More sources &amp; imports</summary>
+     <div id="providerLinks">
+      <a id="browse" target="_blank" rel="noopener noreferrer">TMDB ↗</a>
+      <a href="https://fanart.tv/" target="_blank" rel="noopener noreferrer">Fanart.tv ↗</a>
+      <a href="https://theposterdb.com/" target="_blank" rel="noopener noreferrer">The Poster Database ↗</a>
+      <a href="https://mediux.pro/" target="_blank" rel="noopener noreferrer">MediUX ↗</a>
+      <a href="https://www.movieposterdb.com/" target="_blank" rel="noopener noreferrer">MoviePosterDB ↗</a>
+      <a href="https://thetvdb.com/" target="_blank" rel="noopener noreferrer">TheTVDB ↗</a>
+     </div>
+     <p>Open a site above and bring your images back here. Drop, paste or choose PNG, JPEG or WebP files. From a TMDB gallery you can also copy several images together and paste them here.</p>
+     <form id="addPoster"><input id="posterURL" aria-label="TMDB image address" placeholder="Paste TMDB image addresses" required><button>Add</button></form>
+    </details>
+   </div>
+  </div>
+  <div class="artInspector">
+   <div class="row"><span class="label">Card preview</span><button class="sub" id="artFull" disabled>View image ⤢</button></div>
+   <canvas id="artPreview" width="600" height="450" aria-label="Your ticket with the selected artwork"></canvas>
+   <div id="artInfo" role="status"></div>
+   <div id="artCredit"></div>
+   <button class="sub" id="automaticArt">Restore automatic artwork</button>
+   <label class="check" id="artBatch" hidden><input id="artBatchCheck" type="checkbox"><span></span></label>
+  </div>
+ </div>
+ <div class="artFooter">
+  <input type="file" multiple hidden id="artFiles" accept="image/png,image/jpeg,image/webp">
+  <button id="uploadArt">+ Add images</button><span id="posterResult" role="status"></span>
+  <button id="mobilePreview">Preview</button>
+  <button class="accent" id="useArt" disabled>Use poster</button>
+ </div>
+</dialog>
+<dialog id="artZoom" aria-label="Artwork at full resolution">
+ <div class="row"><span id="artZoomSize"></span><button id="closeZoom" aria-label="Close image">✕</button></div>
+ <div id="zoomScroll"><button id="zoomToggle" aria-label="Toggle actual size" aria-pressed="false"><img id="zoomImage" alt="Selected artwork"></button></div>
 </dialog>
 <div id="status" role="status" hidden></div>
 STUDIO_WORKER

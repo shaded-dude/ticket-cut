@@ -43,12 +43,13 @@ const Art=(()=>{
   const meta=type=>publicID?'https://images.metahub.space/'+type+'/medium/'+publicID+'/img':'';
   const poster=/^\/[a-zA-Z0-9_-]{5,90}\.(?:jpe?g|png|webp)$/.test(c.poster)?'https://image.tmdb.org/t/p/w780'+c.poster:'';
   const logo=s.mode==='logo'||s.mode==='white';
-  return {poster:poster||meta('poster'),scene:s.layout==='cinema'?meta('background'):'',logo:logo?meta('logo'):''};
+  return {poster,scene:s.layout==='cinema'&&!c.preferPoster?meta('background'):'',logo:logo?meta('logo'):''};
  }
  async function load(c,s){
   const urls=sources(c,s);
   const [ticket,poster,scene,logo]=await Promise.all([image(c.ticket),image(urls.poster),image(urls.scene),image(urls.logo)]);
-  return {ticket,poster,scene,logo};
+  const backup=!poster&&c.cover&&c.cover!==c.poster?await image(sources({...c,poster:c.cover},s).poster):null;
+  return {ticket,poster:poster||backup,scene,logo};
  }
  function fitText(ctx,text,w,h,size,face,maxLines){
   let lines=[];

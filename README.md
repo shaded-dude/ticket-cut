@@ -15,9 +15,11 @@ Turn full-page movie ticket scans into cropped PNGs. Ticket Cut straightens the 
 
 ## Poster Studio
 
-Check the tickets you want in the scanner and click **Poster Studio ↗**. It opens in a separate browser tab with your crops. With nothing checked, it takes the whole batch. You can also open the studio directly and use **Add tickets** to import cropped images or a saved Ticket Cut poster gallery. Your first import replaces the sample card.
+Paste a ticket image with **Ctrl+V** or **⌘V**, drop images onto the editor, or choose **Add tickets**. Poster Studio uses Ticket Cut’s cropper and local text reader on full pages and cropped tickets. A clear movie match fills in the title and artwork. Use **Review scan** to compare the original and crop, check the printed details or read the image again. If a title is ambiguous, **Change film** lets you choose the release and match other scans with the same printed title and year. Screen and seat details stay off the design.
 
-1. Choose **Change film** to find a movie in the TMDB index and select its release year. Select **Use online logos** once for the batch to load title art and backdrops from MetaHub. If a film has no logo, the printed title takes its place.
+You can also check tickets in the scanner and click **Poster Studio ↗** to send those crops to a new tab. With nothing checked, it takes the whole batch. Use **Add tickets** to reopen a saved poster gallery. Your first import replaces the sample card.
+
+1. Pick an image under **Posters**. Poster Studio checks the matched movie’s TMDB ID for earlier and alternative covers, discards unavailable previews and filters out visually identical copies. Availability varies. Use **More posters** to browse the movie on TMDB, then drag a poster or paste its image address into that dialog. Select **Use online logos** once for the batch to load title art and backdrops from MetaHub. If a film has no logo, the printed title takes its place.
 2. Choose **Split**, **Cinema** or **Stub**. Drag the scan, title, date or artwork in the preview. Adjust the format, lettering, caption, date, ticket angle and size. Open **Artwork & color** to adjust the image and colors. Only the original scan shows its printed screen and seat.
 3. Choose **Apply design to all** to share the layout and styling while keeping each film, date and caption. **Save PNG** renders the current design at 2400 pixels wide. **ZIP** renders the batch. **Save gallery** creates an HTML gallery with the editable settings and original ticket images.
 
@@ -59,7 +61,9 @@ The Pages workflow builds the index on pushes and is scheduled to refresh it dai
 
 ### Building the pages
 
-Run `python3 design/build.py` from the repository root to assemble both HTML pages in `site/`. The scanner's bundled viewer and the designer use the same `design/renderer.js` and `design/gallery.html`. Run `python3 build_index.py` to build the lookup files in `site/lookup/v1/`.
+Run `python3 design/build.py` from the repository root to assemble both HTML pages in `site/`. The scanner's bundled viewer and the designer use the same `design/renderer.js` and `design/gallery.html`. Run `python3 build_index.py` to build the lookup files in `site/lookup/v1/`, followed by `python3 design/editions.py` for the alternate poster index.
+
+Additional poster paths come from previous versions of the daily dataset and [Asaniczka’s Full TMDB Movies Dataset](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies), available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). The index stores movie IDs and TMDB image paths. Poster images load online.
 
 ## Credits
 

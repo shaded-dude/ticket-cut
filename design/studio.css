@@ -111,3 +111,28 @@ dialog::backdrop{background:#09080ac9;backdrop-filter:blur(6px)}
 }
 @media(max-width:445px){#brand{font-size:0;gap:0}#brand svg{width:26px}.export{flex:1;justify-content:end}.export button{padding:7px 6px}#download svg{display:none}#format{font-size:0;gap:0}#format select{font-size:13px}}
 @media(max-height:500px){#work{position:relative;height:420px}body{overflow:auto}main{min-height:480px}}
+
+#posterShelf,#scanInfo{margin-top:12px}
+#scanInfo .row{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+#unmatched{font-size:13px;white-space:normal;color:#ffb597;width:100%;margin-top:6px}
+#variants,#posterGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:6px 0}
+#variants:empty,#posterGrid:empty,#posterHint:empty{display:none}
+#variants button,#posterGrid button{border:2px solid transparent;position:relative;overflow:hidden;padding:0;border-radius:6px;aspect-ratio:2/3}
+#variants button:is(:hover,[aria-pressed=true]),#posterGrid button:is(:hover,[aria-pressed=true]),.compare [aria-pressed=true]{border-color:var(--accent)}
+#variants button[aria-pressed=true]:after,#posterGrid button[aria-pressed=true]:after{content:'✓';position:absolute;bottom:3px;right:3px;background:var(--accent);color:#241009;border-radius:50%;width:17px;height:17px;line-height:17px;font-size:12px}
+#variants img,#posterGrid img{display:block;width:100%;height:100%;object-fit:cover}
+#posterHint,#posterResult,#moreLinks p{font-size:12px;color:var(--muted);margin-top:4px}
+#moreLinks{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+#moreLinks a,.credit a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#addPoster{display:flex;gap:8px}
+#posterURL{flex:1;min-width:0}
+#posterDialog{width:min(720px,95vw);max-height:90dvh;overflow:auto}
+#posterGrid{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:12px;max-height:48dvh;overflow:auto}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.compare img{display:block;width:100%;height:clamp(124px,35dvh,340px);object-fit:contain;margin-bottom:9px}
+.compare:has(#useCrop[hidden]){grid-template-columns:1fr}
+#reviewScan .row:last-child{margin-top:17px}
+#readout{overflow-wrap:anywhere}
+@media(max-width:1040px){#paste span{display:none}nav{display:none}}
+@media(max-width:760px){#posterGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.export button{padding-inline:6px}#variants{max-width:370px}}
+@media(max-width:395px){header{padding-inline:6px}.export button{font-size:11px;padding:7px 4px}#brand svg{width:19px}#posterDialog{padding:17px}}

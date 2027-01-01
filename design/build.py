@@ -27,19 +27,25 @@ head, foot = view.split('POSTER_PAYLOAD')
 gallery = f'const GALLERY_HEAD={embed(head)};\nconst GALLERY_FOOT={embed(foot)};\n'
 old = section(scanner, 'const GALLERY_HEAD=', '// Posters are remote references')
 scanner = scanner.replace(old, gallery, 1)
-# Reuse the same TMDB ranking, PNG encoder and ZIP writer as the scan tool.
+# Reuse the scanner's crop, OCR worker, title ranking and export implementations.
 helpers = ''.join([
+    section(scanner, 'const rad=Math.PI/180', 'const table=Uint32Array.from('),
     section(scanner, 'const table=Uint32Array.from(', '// Embed the exported PNGs'),
-    section(scanner, 'function filmKey(', 'const titleChoices='),
-    section(scanner, 'function posterPath(', 'function restoreMovieId('),
-    section(scanner, 'function posterTitle(', 'async function galleryMovie('),
+    section(scanner, '// Recognition runs inside', 'function needsFilm('),
+    section(scanner, 'async function decode(file)', '// The open ticket controls'),
+    section(scanner, 'function fallback(W,H)', 'function addItem('),
+    section(scanner, 'function detectCrop(', '// Retain only safe relative'),
+    section(scanner, 'function posterPath(', 'function ticketData('),
     section(scanner, 'function ticketData(', 'async function onlineGallery('),
     section(scanner, 'const tmdb=(()=>', '// Only movie title text'),
+    section(scanner, 'function printedQuery(', 'function webFilms('),
+    section(scanner, 'function rankedMovies(', 'async function resolveFilm('),
 ])
+worker = section(scanner, '<script id="ocrWorker"', '</body></html>')
 studio = read('studio.html').replace('TMDB_LOGO_SRC', logo).replace('STUDIO_CSS', read('studio.css'))
-script = '\n'.join([helpers, gallery, renderer, read('studio.js')])
+script = '\n'.join([helpers, gallery, renderer, read('studio.js'), read('scans.js'), read('posters.js'), 'start();'])
 if '</script' in script.lower():
     raise ValueError('Unescaped script closing tag')
-studio = studio.replace('STUDIO_JS', script)
+studio = studio.replace('STUDIO_JS', script).replace('STUDIO_WORKER', worker)
 for name, page in [('index.html', scanner), ('studio.html', studio + '\n')]:
     (dest / name).write_bytes(page.encode('utf-8'))

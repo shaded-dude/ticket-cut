@@ -13,6 +13,9 @@
 !/design/studio.html
 !/design/studio.css
 !/design/studio.js
+!/design/editions.py
+!/design/scans.js
+!/design/posters.js
 !/.github/
 /.github/*
 !/.github/workflows/

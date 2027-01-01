@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https://image.tmdb.org/t/p/ https://images.metahub.space/; connect-src https://shaded-dude.github.io/ticket-cut/lookup/v1/; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data: blob: https://image.tmdb.org/t/p/ https://images.metahub.space/; connect-src https://shaded-dude.github.io/ticket-cut/lookup/v1/; form-action 'none'; base-uri 'none'">
 <title>Poster Studio · Ticket Cut</title>
 <style>STUDIO_CSS</style></head>
 <body>
@@ -13,6 +13,7 @@
   Ticket Cut</a>
  <nav><a id="scanner" href="./" target="_blank" rel="noopener">Scan studio ↗</a><strong>Poster Studio</strong></nav>
  <div class="export">
+ <button id="paste" title="Paste and scan a ticket image (Ctrl+V)">Paste<span> ticket</span></button>
  <button id="import">+ Add tickets</button>
  <button id="gallery">Save gallery</button>
  <button class="accent" id="download"><svg viewBox="0 0 20 20"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Save PNG</button>
@@ -27,6 +28,15 @@
   <div class="row"><span class="label">Movie</span><button class="sub" id="search">Change film</button></div>
   <div id="filmName"></div>
   <div id="artState" role="status"></div>
+  <div id="scanInfo" hidden>
+   <div class="row"><span id="cropState"></span><button id="review" class="sub">Review scan</button></div>
+   <button id="unmatched" hidden>Choose a matching film</button>
+  </div>
+  <div id="posterShelf">
+   <div class="row"><span class="label">Posters</span><button id="moreArt" class="sub">More posters ↗</button></div>
+   <div id="variants" role="group" aria-label="Poster choices"></div>
+   <div id="posterHint" role="status"></div>
+  </div>
   <div id="consent" hidden>
    <p>To fetch logos and backdrops, MetaHub needs public IMDb IDs for these films. Your tickets stay here.</p>
    <button id="enable">Use online logos</button>
@@ -61,7 +71,7 @@
    <small>TMDB supplies posters. MetaHub receives public IMDb movie IDs when artwork is enabled.</small>
   </div>
  </details>
- <div class="credit"><img src="TMDB_LOGO_SRC" alt="TMDB"><small>This product uses the TMDB API but is not endorsed or certified by TMDB. Logos and backdrops from MetaHub.</small></div>
+ <div class="credit"><img src="TMDB_LOGO_SRC" alt="TMDB"><small>This product uses the TMDB API but is not endorsed or certified by TMDB. Logos and backdrops from MetaHub. Additional paths from <a href="https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies" target="_blank" rel="noopener">Asaniczka’s TMDB dataset</a> under <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener">ODC-By</a>.</small></div>
  </div>
  <div class="batch" hidden><button id="apply">Apply design to all</button><button id="zip">ZIP</button></div>
  </aside>
@@ -74,15 +84,38 @@
   <div id="stage"><canvas id="preview" width="1600" height="1200" aria-label="Live poster preview"></canvas>
    <span id="loading" role="status">Preparing preview…</span>
   </div>
-  <div class="help"><span>Drag the ticket, title, date or artwork to reposition</span><span id="sizeHint"></span></div>
+  <div class="help"><span id="tips">Paste or drop a scan to crop it and read the movie title</span><span id="sizeHint"></span></div>
   <div id="strip"></div>
  </div>
 </main>
 <dialog id="finder" aria-labelledby="finderTitle">
  <div class="row"><h2 id="finderTitle">Find a movie</h2><button class="sub" id="close" aria-label="Close">✕</button></div>
  <input type="search" id="query" aria-label="Search movies" placeholder="Search by English or original title" maxlength="140" autocomplete="off">
+ <label id="also" class="check" hidden><input type="checkbox" id="alsoCheck"><span id="alsoText"></span></label>
  <p id="feedback" role="status"></p><div id="results"></div>
 </dialog>
+<dialog id="reviewScan" aria-labelledby="reviewTitle">
+ <div class="row"><h2 id="reviewTitle">Review scan</h2><button class="sub" id="closeScan" aria-label="Close">✕</button></div>
+ <div class="compare">
+  <button id="useSource"><img id="rawView" alt="Original image">Original</button>
+  <button id="useCrop"><img id="cutView" alt="Detected crop">Auto crop</button>
+ </div>
+ <p id="readout"></p>
+ <small>Only the title and date are used on the design. You can edit both in the sidebar.</small>
+ <div class="row"><button id="rescan">Read again</button><button class="accent" id="doneScan">Done</button></div>
+</dialog>
+<dialog id="posterDialog" aria-labelledby="posterTitle">
+ <div class="row"><h2 id="posterTitle">Choose a poster</h2><button class="sub" id="closePosters" aria-label="Close">✕</button></div>
+ <p id="posterMovie"></p>
+ <div id="posterGrid"></div>
+ <div id="moreLinks">
+  <a id="browse" target="_blank" rel="noopener noreferrer">Browse this film on TMDB ↗</a>
+  <p>Copy a TMDB poster’s image address and paste it here. You can also drag a TMDB poster into this window.</p>
+  <form id="addPoster"><input id="posterURL" aria-label="TMDB poster link" type="url" placeholder="https://image.tmdb.org/t/p/…" required><button class="accent">Add poster</button></form>
+  <div id="posterResult" role="status"></div>
+ </div>
+</dialog>
 <div id="status" role="status" hidden></div>
+STUDIO_WORKER
 <script>STUDIO_JS</script>
 </body></html>

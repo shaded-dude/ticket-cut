@@ -33,6 +33,17 @@ Poster Studio works online without a personal API key. Filter by source or langu
 
 The scanner passes crops directly between browser tabs. TMDB receives image paths. Enabling MetaHub shares public IMDb movie IDs. A Wikimedia search sends the displayed movie query and requests related public pages and images. Ticket scans stay on your device. Saved galleries contain your scans and any selected images you uploaded. They retrieve selected online artwork when opened.
 
+### Browse the full TMDB gallery
+
+1. Choose **Artwork Browser**. **Change film** accepts a title or a TMDB movie or gallery URL. A pasted link matches by numeric movie ID. [Try the Spider-Man example](https://shaded-dude.github.io/ticket-cut/studio.html#tmdb=969681).
+2. Pick **Posters**, **Logos** or **Backdrops**, select a language and click **Search TMDB**. The official movie gallery opens in another tab. Choose **Site default** to use TMDB’s initial language.
+3. On TMDB press **Ctrl+A**, then **Ctrl+C**. Return to the Artwork Browser and press **Ctrl+V**. Use ⌘ on Mac. You can also drag a single image. Repeat for other languages. The browser keeps imported choices for the session and saves the selected artwork in your gallery.
+4. Choose a thumbnail and confirm with **Use poster**, **Use logo** or **Use backdrop**. The resolution below a thumbnail is the original size when TMDB supplies it. Poster Studio tries the original poster or backdrop up to 12 megapixels and can fall back to a smaller version.
+
+**Optional automatic import for the hosted studio**. [Download the Chrome or Edge helper](https://shaded-dude.github.io/ticket-cut/tmdb-helper.zip), unzip it and open your browser's Extensions page. Enable Developer mode and choose Load unpacked. Select the extracted folder and refresh Poster Studio. Clicking **Search TMDB** now returns artwork from the opened page automatically. The helper needs no account, API token or server. If no results return, use the copy and paste steps.
+
+The helper runs on the hosted Poster Studio and TMDB movie image pages. A click creates a one-time pairing for that film and artwork type. It passes only public image links, type, dimensions and language back to the requesting tab. There is no clipboard, cookie or storage permission. The source is in [design/helper](design/helper).
+
 ## Quick gallery from the scanner
 
 Leave **Use ticket details** on, enable **Online title lookup**, then choose **Save gallery**. Ticket Cut pairs each matched film with its TMDB poster. If two movies share a name, use **Change** and select the TMDB result with the right release year before saving. To include a selection, check those tickets and choose **Gallery**.

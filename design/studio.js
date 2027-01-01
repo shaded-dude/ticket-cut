@@ -217,7 +217,8 @@ function searchNow(){
  if(!q)return;
  $('feedback').textContent='Searching TMDB…';
  timer=setTimeout(async()=>{
-  const r=await tmdb.search(q,Number(card().date.slice(0,4)),true);
+  const link=tmdbMovieLink(q);
+  const r=link?await movieById(link.id):await tmdb.search(q,Number(card().date.slice(0,4)),true);
   if(id!==queryID||!finder.open)return;
   $('feedback').textContent=r.records.length?'Select the film and release year.':r.note;
   for(const film of r.records){
@@ -235,6 +236,7 @@ function searchNow(){
     useFilm(c,film);c.demo=false;
     if(c.sample){c.ticket=sampleImage(c.title,c.date);thumbnails()}
     finder.close();sync();refresh();
+    if(artDialog.open||link?.kind)openArtwork(link?.kind||kind,link?.lang||'');
    };
    $('results').append(row);
   }
@@ -365,7 +367,18 @@ function sample(){
  const c=clean({title:'Interstellar',date:'2014-11-07',ticket:sampleImage('Interstellar','2014-11-07'),name:'Sample ticket.png',imdb:'tt0816692',poster:'/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg'});
  c.demo=true;c.sample=true;c.filmId=157336;items.push(c);thumbnails();choose(0);
 }
-function start(){
+async function start(){
+ const example=location.hash.match(/^#tmdb=([1-9]\d{0,9})$/);
+ if(example){
+  lock(true);
+  const result=await movieById(Number(example[1]));
+  lock(false);
+  const film=result.records[0];
+  if(!film){sample();notice(result.note);return}
+  const c=clean({ticket:sampleImage(film.title,''),name:'Sample ticket.png'});
+  useFilm(c,film);c.sample=true;items.push(c);thumbnails();choose(0);openArtwork();
+  return;
+ }
  const token=location.hash.match(/^#from-scan-([a-f0-9-]{36})$/)?.[1];
  if(!token||!window.opener){sample();return}
  lock(true);$('loading').textContent='Getting tickets from Scan studio…';

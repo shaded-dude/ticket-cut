@@ -16,6 +16,13 @@
 !/design/editions.py
 !/design/scans.js
 !/design/posters.js
+!/design/tmdb.js
+!/design/helper/
+/design/helper/*
+!/design/helper/manifest.json
+!/design/helper/studio.js
+!/design/helper/gallery.js
+!/design/helper/worker.js
 !/.github/
 /.github/*
 !/.github/workflows/

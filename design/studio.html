@@ -90,7 +90,7 @@
 </main>
 <dialog id="finder" aria-labelledby="finderTitle">
  <div class="row"><h2 id="finderTitle">Find a movie</h2><button class="sub" id="close" aria-label="Close">✕</button></div>
- <input type="search" id="query" aria-label="Search movies" placeholder="Search by English or original title" maxlength="140" autocomplete="off">
+ <input type="search" id="query" aria-label="Search movies" placeholder="Movie title or TMDB movie link" maxlength="800" autocomplete="off">
  <label id="also" class="check" hidden><input type="checkbox" id="alsoCheck"><span id="alsoText"></span></label>
  <p id="feedback" role="status"></p><div id="results"></div>
 </dialog>
@@ -106,7 +106,7 @@
 </dialog>
 <dialog id="posterDialog" aria-labelledby="posterTitle">
  <div class="artTop row">
-  <div><h2 id="posterTitle">Artwork <em>Browser</em></h2><div id="posterMovie"></div></div>
+  <div><h2 id="posterTitle">Artwork <em>Browser</em></h2><div class="movieLine"><div id="posterMovie"></div><button class="sub" id="tmdbChange">Change film</button></div></div>
   <button id="closePosters" aria-label="Close artwork browser" autofocus>✕</button>
  </div>
  <div class="artTabs" role="group" aria-label="Artwork type">
@@ -116,6 +116,21 @@
  </div>
  <div class="artBody">
   <div class="artCatalog">
+   <div id="tmdbTools">
+    <div class="tmdbLine">
+     <a id="tmdbSearch" target="_blank" rel="noopener noreferrer">Search TMDB ↗</a>
+     <select id="tmdbLang" aria-label="TMDB gallery language">
+      <option value="">Site default</option><option value="en">English</option><option value="th">Thai</option>
+      <option value="xx">No language</option>
+     </select>
+     <button class="sub" id="tmdbHelp" aria-controls="tmdbGuide" aria-expanded="false">How to import</button>
+    </div>
+    <div id="tmdbGuide" hidden>
+     <p>Open the gallery, press <b>Ctrl+A</b> then <b>Ctrl+C</b>, and paste here with <b>Ctrl+V</b>. On Mac use ⌘. You can also drag one image here.</p>
+     <p id="tmdbInstall">For automatic import in Chrome or Edge, <a id="tmdbZip" href="https://shaded-dude.github.io/ticket-cut/tmdb-helper.zip" download>download the optional helper</a>. Unzip it, open Extensions, enable Developer mode and choose Load unpacked. Select the extracted folder and refresh the online studio.</p>
+    </div>
+    <div role="status" id="tmdbStatus"></div>
+   </div>
    <div class="artFilters">
     <select id="artSource" aria-label="Artwork source"></select>
     <select id="artLanguage" aria-label="Artwork or article language"></select>
@@ -134,14 +149,13 @@
     <details id="moreLinks">
      <summary>More sources &amp; imports</summary>
      <div id="providerLinks">
-      <a id="browse" target="_blank" rel="noopener noreferrer">TMDB ↗</a>
       <a href="https://fanart.tv/" target="_blank" rel="noopener noreferrer">Fanart.tv ↗</a>
       <a href="https://theposterdb.com/" target="_blank" rel="noopener noreferrer">The Poster Database ↗</a>
       <a href="https://mediux.pro/" target="_blank" rel="noopener noreferrer">MediUX ↗</a>
       <a href="https://www.movieposterdb.com/" target="_blank" rel="noopener noreferrer">MoviePosterDB ↗</a>
       <a href="https://thetvdb.com/" target="_blank" rel="noopener noreferrer">TheTVDB ↗</a>
      </div>
-     <p>Open a site above and bring your images back here. Drop, paste or choose PNG, JPEG or WebP files. From a TMDB gallery you can also copy several images together and paste them here.</p>
+     <p>Drop, paste or choose PNG, JPEG or WebP files. You can also paste a TMDB movie link or image addresses.</p>
      <form id="addPoster"><input id="posterURL" aria-label="TMDB image address" placeholder="Paste TMDB image addresses" required><button>Add</button></form>
     </details>
    </div>

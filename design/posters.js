@@ -27,6 +27,8 @@ function samplePixels(im){
  return ctx.getImageData(0,0,24,24).data;
 }
 function duplicate(a,b){
+ if(a.url===b.url)return true;
+ if(!a.sample||!b.sample)return false;
  if(Math.abs(a.w/a.h-b.w/b.h)>.05)return false;
  let sum=0;
  for(let i=0;i<a.sample.length;i++)sum+=Math.abs(a.sample[i]-b.sample[i]);
@@ -59,7 +61,7 @@ function applyArtwork(k,a,batch=false){
 }
 function thumb(row){
  const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.crossOrigin='anonymous';
- im.loading='lazy';im.src=row.url;return im;
+ im.loading='lazy';im.src=row.thumbnail||row.url;return im;
 }
 function paintShelf(){
  const {c,poster}=catalog,frag=document.createDocumentFragment();
@@ -97,6 +99,7 @@ async function gather(book,k,options){
    const match=group.rows.findIndex(other=>duplicate(other,row));
    if(match>=0){
     const old=group.rows[match];
+    if(old.thumbnail&&old.url===row.url)continue;
     if(!row.current&&(old.current||old.rank<=row.rank||old===selection))continue;
     group.rows.splice(match,1);
    }
@@ -109,7 +112,7 @@ async function gather(book,k,options){
 function extras(c){
  let box=additions.get(c);
  if(!box||box.filmId!==c.filmId){
-  box={filmId:c.filmId,poster:[],logo:[],backdrop:[]};additions.set(c,box);
+  box={filmId:c.filmId,poster:[],logo:[],backdrop:[],galleries:{}};additions.set(c,box);
  }
  return box;
 }
@@ -137,6 +140,7 @@ function updateFilter(id,values,all){
 }
 function language(a){
  if(!a.lang)return 'Untagged';
+ if(a.lang==='xx')return 'No language';
  if(a.lang==='zxx')return 'Textless';
  try{return new Intl.DisplayNames(['en'],{type:'language'}).of(a.lang)+(a.source==='Wikipedia'?' article':'')}catch{return a.lang}
 }
@@ -155,7 +159,7 @@ function paintGrid(){
    frame.className='artImage';frame.append(thumb(r));
    if(r.current)frame.append(el('b',card().art[kind]||kind==='poster'?'Current':'Default'));
    note.className='artCaption';
-   note.append(el('small',r.w+' × '+r.h+(r.a.lang?' · '+language(r.a):'')));
+   note.append(el('small',[r.w&&r.h?r.w+' × '+r.h:'',r.a.lang?language(r.a):''].filter(Boolean).join(' · ')));
    b.append(frame,note);b.title=r.a.file||r.a.source+' '+kind;
    b.onclick=()=>selectArt(r);
    r.button=b;
@@ -185,6 +189,10 @@ async function selectArt(row){
  if(!row)return;
  const valid=k==='poster'?assets.poster&&!assets.backup:k==='logo'?assets.logo:assets.scene;
  $('useArt').disabled=!valid;
+ if(valid&&!row.w){
+  const image=k==='logo'?assets.logo:k==='backdrop'?assets.scene:assets.poster;
+  row.w=image.naturalWidth;row.h=image.naturalHeight;
+ }
  $('artInfo').textContent=valid?[row.a.source,row.w+' × '+row.h,k==='backdrop'?'Cinema layout':''].filter(Boolean).join(' · '):'Artwork unavailable. Try another image.';
  if(valid&&row.w<500&&k!=='logo')$('artInfo').append(el('small',' This image may look soft in a large print.'));
  if(row.a.file){
@@ -200,16 +208,14 @@ function artTab(k){
  $('useArt').textContent='Use '+k;
  $('automaticArt').textContent='Reset '+k;
  $('automaticArt').hidden=!card().art[k]&&!(k==='poster'&&card().poster!==card().cover);
- $('browse').hidden=!card().filmId;
- $('browse').href='https://www.themoviedb.org/movie/'+card().filmId+'/images/'+k+'s';
- $('browse').textContent='TMDB '+k+'s ↗';
+ updateTMDB();
  $('metaOffer').hidden=!!active(card()).imdb||!known(card())||k==='poster';
  document.querySelector('.artCatalog').scrollTop=0;
  document.querySelector('.artBody').scrollTop=0;
  $('wikiMore').hidden=!catalog.linked||k!=='poster';
  paintGrid();
 }
-$('moreArt').onclick=()=>{
+function openArtwork(tab='poster',lang=''){
  const c=card(),n=c.filmId?items.filter(x=>x.filmId===c.filmId).length:1;
  $('posterMovie').textContent=label(c);
  $('artBatch').hidden=n<2;$('artBatchCheck').checked=false;
@@ -219,9 +225,21 @@ $('moreArt').onclick=()=>{
  $('wikiHint').textContent=c.filmId&&c.filmName?'Look up “'+c.filmName+'” on Wikidata, Wikipedia and Commons.':'Choose a film to search by title.';
  $('wikiState').textContent=catalog.wikiNote||'';
  $('wikiOther').disabled=!!catalog.international;
- artDialog.showModal();artTab('poster');
- for(const k of artKinds){fill(catalog,k);artUpdate(k)}
-};
+ resetTMDB(lang);
+ if(!artDialog.open)artDialog.showModal();
+ artTab(tab);
+ for(const k of artKinds){
+  fill(catalog,k);
+  const group=catalog[k];
+  if(!group.galleryLoaded){
+   group.galleryLoaded=true;
+   const saved=extras(c).galleries[k];
+   if(saved)mergeGallery(catalog,k,[...saved.values()]);
+  }
+  artUpdate(k);
+ }
+}
+$('moreArt').onclick=()=>openArtwork();
 $('closePosters').onclick=()=>artDialog.close();
 artDialog.onclose=()=>{previewID++;selection=null};
 for(const b of document.querySelectorAll('button[data-kind]'))b.onclick=()=>artTab(b.dataset.kind);
@@ -342,7 +360,8 @@ function pastedPaths(text){
  return [...new Set(Array.from(links,m=>posterPath(m[1].replace(/\.svg$/i,'.png'))).filter(Boolean))].slice(0,50);
 }
 function acceptPosters(e,data){
- if(!data||$('artZoom').open)return;
+ if(!data||$('artZoom').open||finder.open)return;
+ if(readTMDBPaste(data)){e.preventDefault();return}
  const paths=pastedPaths(['text/uri-list','text/plain','text/html'].map(t=>data.getData(t)).join('\n'));
  const files=imagesIn(data);
  if(!paths.length&&!files.length)return;
@@ -372,7 +391,12 @@ async function importArt(paths,files){
  $('posterURL').value='';$('artSource').value=$('artLanguage').value='';
  paintGrid();selectArt(row);row.button.scrollIntoView({block:'nearest'});
 }
-$('addPoster').onsubmit=e=>{e.preventDefault();importArt(pastedPaths($('posterURL').value),[])};
+$('addPoster').onsubmit=e=>{
+ e.preventDefault();
+ const value=$('posterURL').value;
+ if(tmdbMovieLink(value)){requestMovie(value);return}
+ importArt(pastedPaths(value),[]);
+};
 $('uploadArt').onclick=()=>$('artFiles').click();
 $('artFiles').onchange=e=>{const files=imagesIn(e.target);e.target.value='';importArt([],files)};
 
@@ -400,7 +424,8 @@ $('artFull').onclick=()=>{
  $('artZoomSize').textContent=selection.a.source+' · '+selection.w+' × '+selection.h;
  $('zoomToggle').setAttribute('aria-pressed','false');
  $('zoomImage').referrerPolicy='no-referrer';$('zoomImage').crossOrigin='anonymous';
- $('zoomImage').src=selection.url;$('artZoom').showModal();
+ $('zoomImage').src=selection.thumbnail?'https://image.tmdb.org/t/p/original'+selection.a.path:selection.url;
+ $('artZoom').showModal();
 };
 $('zoomToggle').onclick=()=>{const b=$('zoomToggle');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
 $('closeZoom').onclick=()=>$('artZoom').close();

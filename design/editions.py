@@ -57,11 +57,16 @@ def build(base, sources, history=None):
     # The daily title index has already excluded adult titles and non-film records.
     movies = {}
     scenes = {}
+    # Resolve an exact film URL to one existing title group without searching a translated slug.
+    locations = [{} for _ in range(COUNT)]
     for i in range(513):
         _, rows = json.loads(gzip.decompress((base / f'{i}.bin').read_bytes()))
         for row in rows:
             if row[0] not in movies:
+                locations[row[0] % COUNT][row[0]] = i
                 movies[row[0]] = (row[6], [row[5]] if row[5] else [])
+    write_groups(base, 'ids', locations)
+    del locations
     # Keep references across refreshes, including posters replaced by the next
     # release. The Actions cache contains no images or downloaded source archives.
     done = set()

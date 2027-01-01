@@ -45,7 +45,11 @@ const Art=(()=>{
   if(!a||typeof a!=='object')return null;
   const source=a.source;
   const lang=typeof a.lang==='string'&&/^[a-z]{2,3}$/.test(a.lang)?a.lang:'';
-  if(source==='TMDB'&&validPath(a.path))return {source,path:a.path,lang};
+  if(source==='TMDB'&&validPath(a.path)){
+   const entry={source,path:a.path,lang};
+   if([a.w,a.h].every(v=>Number.isInteger(v)&&v>0&&v<=30000)){entry.w=a.w;entry.h=a.h}
+   return entry;
+  }
   if(source==='MetaHub'&&kind!=='poster')return {source};
   if(source==='Upload'&&typeof a.url==='string'&&a.url.length<=17000000&&
    /^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(a.url))return {source,url:a.url,lang};
@@ -81,14 +85,26 @@ const Art=(()=>{
  }
  function sources(c,s){
   const art=c.art||{},meta={source:'MetaHub'};
-  const poster=artURL(c,'poster',art.poster||{source:'TMDB',path:c.poster});
+  function selected(kind,fallback){
+   const a=art[kind]||fallback;
+   if(a.source==='TMDB'&&validPath(a.path)&&a.w&&a.h&&a.w*a.h<=12000000){
+    return 'https://image.tmdb.org/t/p/original'+a.path;
+   }
+   return artURL(c,kind,a);
+  }
+  const poster=selected('poster',{source:'TMDB',path:c.poster});
   const logo=s.mode==='logo'||s.mode==='white';
-  return {poster,scene:s.layout==='cinema'&&!c.preferPoster?artURL(c,'backdrop',art.backdrop||meta):'',
+  return {poster,scene:s.layout==='cinema'&&!c.preferPoster?selected('backdrop',meta):'',
    logo:logo?artURL(c,'logo',art.logo||meta):''};
  }
  async function load(c,s){
   const urls=sources(c,s);
-  const [ticket,poster,scene,logo]=await Promise.all([image(c.ticket),image(urls.poster),image(urls.scene),image(urls.logo)]);
+  async function artwork(url,k){
+   const result=await image(url);
+   if(!url||result||!url.includes('/t/p/original/'))return result;
+   return image(artURL(c,k,c.art?.[k]));
+  }
+  const [ticket,poster,scene,logo]=await Promise.all([image(c.ticket),artwork(urls.poster,'poster'),artwork(urls.scene,'backdrop'),image(urls.logo)]);
   const cover=artURL(c,'poster',{source:'TMDB',path:c.cover});
   const backup=!poster&&cover&&cover!==urls.poster?await image(cover):null;
   return {ticket,poster:poster||backup,scene,logo,backup:!!backup};

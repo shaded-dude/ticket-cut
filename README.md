@@ -1,6 +1,7 @@
 # Ticket Cut
 
 [Open Ticket Cut](https://shaded-dude.github.io/ticket-cut/)
+ · [Open Poster Studio](https://shaded-dude.github.io/ticket-cut/studio.html)
 
 Turn full-page movie ticket scans into cropped PNGs. Ticket Cut straightens the ticket, preserves the white paper, and can make the area around it transparent.
 
@@ -12,11 +13,21 @@ Turn full-page movie ticket scans into cropped PNGs. Ticket Cut straightens the 
 4. Optionally choose **Auto-relocate text** to preview corrected print on a ticket, or check several scans and choose **Style selected**.
 5. Save a PNG, ZIP, or HTML gallery. Folder imports prepare a ZIP automatically after review.
 
-## Movie posters in the gallery
+## Poster Studio
+
+Check the tickets you want in the scanner and click **Poster Studio ↗**. It opens in a separate browser tab with your crops. With nothing checked, it takes the whole batch. You can also open the studio directly and use **Add tickets** to import cropped images or a saved Ticket Cut poster gallery. Your first import replaces the sample card.
+
+1. Choose **Change film** to find a movie in the TMDB index and select its release year. Select **Use online logos** once for the batch to load title art and backdrops from MetaHub. If a film has no logo, the printed title takes its place.
+2. Choose **Split**, **Cinema** or **Stub**. Drag the scan, title, date or artwork in the preview. Adjust the format, lettering, caption, date, ticket angle and size. Open **Artwork & color** to adjust the image and colors. Only the original scan shows its printed screen and seat.
+3. Choose **Apply design to all** to share the layout and styling while keeping each film, date and caption. **Save PNG** renders the current design at 2400 pixels wide. **ZIP** renders the batch. **Save gallery** creates an HTML gallery with the editable settings and original ticket images.
+
+Poster Studio is an online tool. The scanner passes crops directly between browser tabs. TMDB receives poster paths and enabling logos sends public IMDb movie IDs to MetaHub. The ticket images stay on your device. Saved galleries request the selected artwork again when opened. Check the preview before exporting, as coverage varies by film.
+
+## Quick gallery from the scanner
 
 Leave **Use ticket details** on, enable **Online title lookup**, then choose **Save gallery**. Ticket Cut pairs each matched film with its TMDB poster. If two movies share a name, use **Change** and select the TMDB result with the right release year before saving. To include a selection, check those tickets and choose **Gallery**.
 
-Open the saved HTML file with an internet connection. It contains your ticket images and requests the linked posters directly from TMDB. No API token is required. Unmatched tickets and those with unavailable posters appear on their own. Galleries saved with online lookup off contain tickets only.
+Choose **Use logos** to include MetaHub artwork or **Posters only** to request just the TMDB posters. No API token is required. Open the saved HTML file with an internet connection. Tickets remain visible when artwork is unavailable. Galleries saved with online lookup off contain tickets only.
 
 Choose **Tickets only** to hide the posters, or open a card to see the ticket at full size. **Save ticket PNG** downloads just the ticket. The gallery file contains your scans, so share it only with people who should see them.
 
@@ -44,7 +55,11 @@ The browser fetches numbered groups of titles from GitHub Pages and ranks them o
 
 ### Data updates
 
-The Pages workflow builds the index on pushes and is scheduled to refresh it daily. It joins [TMDB daily movie exports](https://developer.themoviedb.org/docs/daily-id-exports) with TMDB metadata from [alanvourch/tmdb-movies-daily-updates](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Ticket Cut selects titles, release years and poster paths, computes ranking weights and groups entries for search. Source downloads stay on the build runner. A failed refresh leaves the last successful site available. Coverage of translated and alternate titles may differ from live TMDB search.
+The Pages workflow builds the index on pushes and is scheduled to refresh it daily. It joins [TMDB daily movie exports](https://developer.themoviedb.org/docs/daily-id-exports) with TMDB metadata from [alanvourch/tmdb-movies-daily-updates](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Ticket Cut selects titles, release years, poster paths and IMDb IDs, computes ranking weights and groups entries for search. Source downloads stay on the build runner. A failed refresh leaves the last successful site available. Coverage of translated and alternate titles may differ from live TMDB search.
+
+### Building the pages
+
+Run `python3 design/build.py` from the repository root to assemble both HTML pages in `site/`. The scanner's bundled viewer and the designer use the same `design/renderer.js` and `design/gallery.html`. Run `python3 build_index.py` to build the lookup files in `site/lookup/v1/`.
 
 ## Credits
 

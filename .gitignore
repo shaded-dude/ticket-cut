@@ -5,6 +5,14 @@
 !/index.html
 !/README.md
 !/build_index.py
+!/design/
+/design/*
+!/design/build.py
+!/design/gallery.html
+!/design/renderer.js
+!/design/studio.html
+!/design/studio.css
+!/design/studio.js
 !/.github/
 /.github/*
 !/.github/workflows/

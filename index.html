@@ -228,12 +228,30 @@ body.drag:after{content:"Drop scans or folders here";position:fixed;inset:10px;b
 @media(max-width:640px){#empty #startSettings{align-items:start;display:inline-flex}#empty #startSettings label{align-self:start}#searchHint{max-width:300px}}
 @media(max-width:640px){#config #exportControls{position:static}}
 
+.tools{display:flex;align-items:center;background:#efeee8;border:1px solid #deddd6;padding:4px;border-radius:10px;font-size:14px;gap:4px}
+.tools span,#studioTab{padding:8px 14px;font-weight:600;white-space:nowrap}
+.tools span{background:#fff;box-shadow:0 1px 3px #15120e14;border-radius:6px}
+#studioTab{border:0;color:var(--accent);background:none}
+#studioTab:hover{background:#fffc}
+#artChoice{box-sizing:border-box;width:min(465px,94vw);padding:24px;border:0;border-radius:16px;color:var(--ink);background:#fffefa;box-shadow:0 18px 95px #231c1866}
+#artChoice::backdrop{background:#24222099}
+#artChoice p{color:#595850;margin:14px 0}
+#artChoice form{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:900px){header .badge{display:none}.tools span{display:none}}
+@media(max-width:620px){body>header{gap:6px;flex-wrap:wrap;height:auto;padding:12px 3vw}header .brand{font-size:20px;gap:6px}#studioTab{font-size:13px;padding:7px}#undoRemove{order:4;padding:5px 10px}}
 </style></head>
 <body>
 <header><div class="brand"><svg width="36" height="30" viewBox="0 0 38 30"><path fill="#b63e25" d="M1 3h36v8a4 4 0 0 0 0 8v8H1v-8a4 4 0 0 0 0-8z"/><path stroke="#fff" stroke-dasharray="3 2" d="M26 3v24"/><path fill="#fffaf1" d="m14 8 2.1 4.5 5 .6-3.7 3.4.9 5-4.3-2.4-4.4 2.4.9-5-3.7-3.4 5-.6z"/></svg>Ticket Cut</div>
+<div class="tools" aria-label="Tools"><span>Scan studio</span><button type="button" id="studioTab" title="Design posters in a new tab">Poster Studio ↗</button></div>
 <button id="undoRemove" hidden>Undo removal</button><span class="badge">Local processing</span></header>
 <input type="file" accept="image/jpeg,image/png" id="picker" multiple hidden>
 <input id="folderPicker" type="file" webkitdirectory multiple hidden>
+<dialog id="artChoice" aria-labelledby="artHeading">
+<h2 id="artHeading">Use movie logos?</h2>
+<p>When the gallery opens, TMDB supplies posters. To add movie logos, the gallery sends public IMDb movie IDs to MetaHub. Your scans stay on this device.</p>
+<p>If a logo is unavailable, the gallery uses the title. For custom layouts, open Poster Studio.</p>
+<form method="dialog"><button value="">Cancel</button><button value="posters">Posters only</button><button class="primary" value="logos">Use logos</button></form>
+</dialog>
 <main id="empty">
 <div class="micro">Movie ticket scanner</div>
 <h1>Keep the ticket.<br><em>Lose the page.</em></h1>
@@ -420,7 +438,7 @@ body.drag:after{content:"Drop scans or folders here";position:fixed;inset:10px;b
  <button type="submit" class="primary" id="useFilm">Use this title</button>
  </div></div>
  <details id="lookupInfo" hidden><summary>About online lookup and credits</summary>
- <p>Search starts with saved choices, then checks the TMDB title index. If a printed title is uncertain, Ticket Cut can send its text to Wikidata. Searches as you type use numbered title files from GitHub Pages. If you save a gallery with online lookup enabled, it requests posters from TMDB when you open it. Your scans stay on your device. Your ticket image and date stay on your device.</p>
+ <p>Search starts with saved choices, then checks the TMDB title index. If a printed title is uncertain, Ticket Cut can send its text to Wikidata. Searches as you type use numbered title files from GitHub Pages. Galleries request posters from TMDB when opened. For optional logos, MetaHub receives the public IMDb IDs of matched movies. Your scans stay on your device. Your ticket image and date stay on your device.</p>
  <p>The online index uses <a href="https://developer.themoviedb.org/docs/daily-id-exports" target="_blank" rel="noopener noreferrer">TMDB daily exports</a>. Search names, release years and ranking are adapted from the TMDB fields of <a href="https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates" target="_blank" rel="noopener noreferrer">Alan Vourch’s movie dataset</a> under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
  <div class="tmdbCredit"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTg1LjA0IDEzMy40Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iNjYuNyIgeDI9IjE4NS4wNCIgeTI9IjY2LjciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5MGNlYTEiLz48c3RvcCBvZmZzZXQ9IjAuNTYiIHN0b3AtY29sb3I9IiMzY2JlYzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMGIzZTUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+QXNzZXQgNDwvdGl0bGU+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9IkxheWVyXzEtMiIgZGF0YS1uYW1lPSJMYXllciAxIj48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MS4wNiw2Ni43aDBBMTcuNjcsMTcuNjcsMCwwLDEsNjguNzMsNDloLS4xQTE3LjY3LDE3LjY3LDAsMCwxLDg2LjMsNjYuN2gwQTE3LjY3LDE3LjY3LDAsMCwxLDY4LjYzLDg0LjM3aC4xQTE3LjY3LDE3LjY3LDAsMCwxLDUxLjA2LDY2LjdabTgyLjY3LTMxLjMzaDMyLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTg0LjMsMTcuN2gwQTE3LjY3LDE3LjY3LDAsMCwwLDE2Ni42MywwaC0zMi45QTE3LjY3LDE3LjY3LDAsMCwwLDExNi4wNiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMTMzLjczLDM1LjM3Wm0tMTEzLDk4aDYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTAyLjMsMTE1LjdoMEExNy42NywxNy42NywwLDAsMCw4NC42Myw5OEgyMC43M0ExNy42NywxNy42NywwLDAsMCwzLjA2LDExNS43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjAuNzMsMTMzLjM3Wm04My45Mi00OWg2LjI1TDEyNS41LDQ5aC04LjM1bC04LjksMjMuMmgtLjFMOTkuNCw0OUg5MC41Wm0zMi40NSwwaDcuOFY0OWgtNy44Wm0yMi4yLDBoMjQuOTVWNzcuMkgxNjcuMVY3MGgxNS4zNVY2Mi44SDE2Ny4xVjU2LjJoMTYuMjVWNDloLTI0Wk0xMC4xLDM1LjRoNy44VjYuOUgyOFYwSDBWNi45SDEwLjFaTTM5LDM1LjRoNy44VjIwLjFINjEuOVYzNS40aDcuOFYwSDYxLjlWMTMuMkg0Ni43NVYwSDM5Wm00MS4yNSwwaDI1VjI4LjJIODhWMjFoMTUuMzVWMTMuOEg4OFY3LjJoMTYuMjVWMGgtMjRabS03OSw0OUg5VjU3LjI1aC4xbDksMjcuMTVIMjRsOS4zLTI3LjE1aC4xVjg0LjRoNy44VjQ5SDI5LjQ1bC04LjIsMjMuMWgtLjFMMTMsNDlIMS4yWm0xMTIuMDksNDlIMTI2YTI0LjU5LDI0LjU5LDAsMCwwLDcuNTYtMS4xNSwxOS41MiwxOS41MiwwLDAsMCw2LjM1LTMuMzcsMTYuMzcsMTYuMzcsMCwwLDAsNC4zNy01LjVBMTYuOTEsMTYuOTEsMCwwLDAsMTQ2LDExNS44YTE4LjUsMTguNSwwLDAsMC0xLjY4LTguMjUsMTUuMSwxNS4xLDAsMCwwLTQuNTItNS41M0ExOC41NSwxOC41NSwwLDAsMCwxMzMuMDcsOTksMzMuNTQsMzMuNTQsMCwwLDAsMTI1LDk4SDExMy4yOVptNy44MS0yOC4yaDQuNmExNy40MywxNy40MywwLDAsMSw0LjY3LjYyLDExLjY4LDExLjY4LDAsMCwxLDMuODgsMS44OCw5LDksMCwwLDEsMi42MiwzLjE4LDkuODcsOS44NywwLDAsMSwxLDQuNTIsMTEuOTIsMTEuOTIsMCwwLDEtMSw1LjA4LDguNjksOC42OSwwLDAsMS0yLjY3LDMuMzQsMTAuODcsMTAuODcsMCwwLDEtNCwxLjgzLDIxLjU3LDIxLjU3LDAsMCwxLTUsLjU1SDEyMS4xWm0zNi4xNCwyOC4yaDE0LjVhMjMuMTEsMjMuMTEsMCwwLDAsNC43My0uNSwxMy4zOCwxMy4zOCwwLDAsMCw0LjI3LTEuNjUsOS40Miw5LjQyLDAsMCwwLDMuMS0zLDguNTIsOC41MiwwLDAsMCwxLjItNC42OCw5LjE2LDkuMTYsMCwwLDAtLjU1LTMuMiw3Ljc5LDcuNzksMCwwLDAtMS41Ny0yLjYyLDguMzgsOC4zOCwwLDAsMC0yLjQ1LTEuODUsMTAsMTAsMCwwLDAtMy4xOC0xdi0uMWE5LjI4LDkuMjgsMCwwLDAsNC40My0yLjgyLDcuNDIsNy40MiwwLDAsMCwxLjY3LTUsOC4zNCw4LjM0LDAsMCwwLTEuMTUtNC42NSw3Ljg4LDcuODgsMCwwLDAtMy0yLjczLDEyLjksMTIuOSwwLDAsMC00LjE3LTEuMywzNC40MiwzNC40MiwwLDAsMC00LjYzLS4zMmgtMTMuMlptNy44LTI4LjhoNS4zYTEwLjc5LDEwLjc5LDAsMCwxLDEuODUuMTcsNS43Nyw1Ljc3LDAsMCwxLDEuNy41OCwzLjMzLDMuMzMsMCwwLDEsMS4yMywxLjEzLDMuMjIsMy4yMiwwLDAsMSwuNDcsMS44MiwzLjYzLDMuNjMsMCwwLDEtLjQyLDEuOCwzLjM0LDMuMzQsMCwwLDEtMS4xMywxLjIsNC43OCw0Ljc4LDAsMCwxLTEuNTcuNjUsOC4xNiw4LjE2LDAsMCwxLTEuNzguMkgxNjVabTAsMTQuMTVoNS45YTE1LjEyLDE1LjEyLDAsMCwxLDIuMDUuMTUsNy44Myw3LjgzLDAsMCwxLDIsLjU1LDQsNCwwLDAsMSwxLjU4LDEuMTcsMy4xMywzLjEzLDAsMCwxLC42MiwyLDMuNzEsMy43MSwwLDAsMS0uNDcsMS45NSw0LDQsMCwwLDEtMS4yMywxLjMsNC43OCw0Ljc4LDAsMCwxLTEuNjcuNyw4LjkxLDguOTEsMCwwLDEtMS44My4yaC03WiIvPjwvZz48L2c+PC9zdmc+" alt="TMDB"><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></div>
  </details>
@@ -940,206 +958,8 @@ document.onkeydown=e=>{if(modal.open){if(e.key==='ArrowLeft')show(current-1);if(
  return new Blob(parts,{type:'text/html;charset=utf-8'});
 }
 
-const GALLERY_HEAD=`<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https://image.tmdb.org/t/p/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>My movie tickets · Ticket Cut</title>
-<style>
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-:root{color-scheme:dark;--paper:#faf5ec;--accent:#ff865e;--muted:#b6b1a9;--edge:#ffffff23}
-body{margin:0;background:#111110;color:var(--paper);font:15px/1.45 "Segoe UI",sans-serif}
-main{width:min(92%,1650px);margin:auto}
-button,a{color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0;text-decoration:none}
-button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-header,footer,.bar,nav,.views,.brand,.count,.intro{display:flex;align-items:center;gap:12px}
-header,footer,.bar,nav,.intro{justify-content:space-between}
-header{border-bottom:1px solid var(--edge);padding:23px 0}
-.brand{font:700 23px/1 Georgia,serif;letter-spacing:-.05em;gap:10px}
-.brand svg{width:29px;height:25px;transform:rotate(-11deg)}
-.count,.date,.serial,.num,.minor{font:600 12px/1.4 Consolas,"Courier New",monospace;text-transform:uppercase;letter-spacing:.1em}
-.count,.minor{color:var(--muted)}
-.count i{width:4px;height:4px;background:var(--accent);border-radius:50%}
-.intro{padding:clamp(23px,3.8vw,60px) 0 clamp(24px,2.7vw,42px);align-items:baseline}
-h1{margin:0;font:normal clamp(40px,4.8vw,82px)/1.04 Georgia,serif;letter-spacing:-.053em}
-h1 em{color:var(--accent);font-weight:400}
-.views{align-self:center;gap:2px;border-radius:12px;padding:4px;background:#20201f;border:1px solid var(--edge)}
-.views button,nav button,nav a,.bar button{font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:9px 15px;white-space:nowrap}
-.views button{color:#c9c5bd}
-.views button[aria-pressed=true]{background:var(--paper);color:#191917}
-.views svg,nav svg,.bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.55vw,28px)}
-#grid:has(>:only-child){grid-template-columns:minmax(0,min(100%,880px));justify-content:center}
-#grid:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
-.pair{display:block;position:relative;isolation:isolate;width:100%;min-width:0;aspect-ratio:4/3;container-type:inline-size;overflow:hidden;background:#262325;text-align:left;border-radius:12px;box-shadow:0 2px 8px #0003;transition:transform .2s ease}
-.pair:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff20;z-index:4;pointer-events:none}
-button.pair:hover{transform:translateY(-3px)}
-.pair>*{position:absolute}
-.color{inset:0;overflow:hidden;background:radial-gradient(at 80% 15%,#6f5542,#332826 47%,#1e1a18)}
-.pair:nth-child(3n+2) .color{background:radial-gradient(at 80% 15%,#4c6868,#213337 47%,#171d1d)}
-.pair:nth-child(3n) .color{background:radial-gradient(at 80% 15%,#686379,#353043 45%,#211d2a)}
-.wash{height:100%;width:100%;object-fit:cover;object-position:55% 40%;filter:blur(3cqw) saturate(1.26);transform:scale(1.25);opacity:.84}
-.color:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0807cc,#0d0a0966 52%,transparent),linear-gradient(0deg,#0b080755,transparent 60%)}
-.poster{height:100%;width:50%;right:0;top:0;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 17%)}
-.pair .title{top:7.25%;left:5.5%;width:45.5%;height:40%;display:flex;flex-direction:column;justify-content:flex-start;gap:2.2cqw;color:#fff9f0;text-shadow:0 2px 12px #0004}
-.date{font-size:2.6cqw;letter-spacing:.105em;color:#ffe4d0;white-space:nowrap}
-.title strong{font:normal 6.35cqw/1.04 Georgia,serif;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.title strong.medium{font-size:5.05cqw}
-.title strong.long{font-size:4.15cqw;line-height:1.08}
-.stub{bottom:6.5%;left:5.5%;width:22%;height:47%;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 1.1cqw 1cqw #0007)}
-.details{left:30.75%;bottom:6.5%;width:20%;color:#fff9ef;display:grid;gap:1.8cqw}
-.fact{display:grid;gap:.1cqw;font-weight:650;font-size:3.3cqw;line-height:1.2;overflow-wrap:anywhere}
-.fact span,.serial{font:600 2.2cqw/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:#fffc}
-.serial{border-top:1px solid #fff4;padding-top:1.5cqw;white-space:nowrap}
-.pair.plain .poster{opacity:0}
-.pair.plain .color img,.only .poster,.only .color img{display:none}
-:is(.only .pair,.pair.plain) .stub{left:auto;right:6%;bottom:7%;width:40%;height:86%;object-position:center}
-:is(.only .pair,.pair.plain) .details{left:5.5%;width:43%;display:flex;flex-wrap:wrap;column-gap:5cqw;align-items:end}
-:is(.only .pair,.pair.plain) .serial{width:90%}
-footer{padding:26px 0 42px;margin-top:36px;gap:26px;border-top:1px solid var(--edge);color:var(--muted);font-size:12px}
-.credits{display:flex;align-items:center;gap:12px;max-width:470px}
-.credits img{width:48px;height:auto}
-dialog{background:#0d0c0cf7;border:none;margin:0;color:var(--paper);width:100vw;height:100dvh;max-height:none;max-width:none;padding:18px 3.5vw}
-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px}
-body:has(dialog[open]){overflow:hidden}
-dialog::backdrop{background:#0c0b0b}
-.bar,nav{width:min(100%,1150px);margin:auto;min-width:0}
-nav button,nav a,.bar button{border:1px solid #fff3}
-nav a{background:var(--paper);color:#161616}
-nav button:hover,.bar button:hover{background:#fff2}
-#viewer{min-height:0;min-width:0;overflow:auto;display:flex;align-items:center;justify-content:safe center}
-#viewer .pair{flex:none;width:min(100%,1100px,calc((100dvh - 166px)*1.3333));cursor:zoom-in}
-#large{margin:auto;max-height:100%;max-width:100%;filter:drop-shadow(0 3px 12px #0005);cursor:zoom-in}
-#viewer.zoom{align-items:flex-start;justify-content:flex-start}
-#viewer.zoom #large{max-width:none;max-height:none;width:max(760px,65vw);cursor:zoom-out}
-#caption{min-width:0;flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-#switch{margin-left:auto}
-.num{color:var(--accent)}
-@media(max-width:1140px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){
- main{width:92%}header{padding:18px 0}.brand{font-size:20px}.count,.minor{font-size:10px;gap:6px}
- .intro{align-items:start;flex-direction:column;gap:18px}.views{align-self:start}.views button{padding:7px 12px}
- #grid,#grid:has(>:nth-child(2):last-child){grid-template-columns:minmax(0,1fr)}
- footer{flex-direction:column;align-items:start;gap:18px}
- .bar{flex-wrap:wrap;gap:8px}#caption{order:5;flex-basis:100%;font-size:13px}
- nav{gap:4px}nav button,nav a,.bar button{padding:8px 10px;font-size:12px;gap:5px}
- #viewer .pair{width:min(100%,calc((100dvh - 192px)*1.3333))}
-}
-@media(prefers-reduced-motion:reduce){.pair{transition:none}button.pair:hover{transform:none}}
-</style>
-</head>
-<body>
-<main>
-<header><div class="brand"><svg viewBox="0 0 38 30" aria-hidden="true"><path fill="#ff865e" d="M1 3h36v8a4 4 0 0 0 0 8v8H1v-8a4 4 0 0 0 0-8z"/><path stroke="#6f3021" stroke-dasharray="3 2" d="M26 3v24"/><path fill="#241d18" d="m14 8 2.1 4.5 5 .6-3.7 3.4.9 5-4.3-2.4-4.4 2.4.9-5-3.7-3.4 5-.6z"/></svg>Ticket Cut</div><div class="count" id="stats"></div></header>
-<div class="intro"><h1>My movie <em>tickets</em></h1><div class="views" id="views" role="group" aria-label="Gallery view">
-<button id="art" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.7" y="2.5" width="16.6" height="15" rx="2"/><path d="M9 3v14M5 7h1m-1 3h1m-1 3h1"/></svg>Posters</button>
-<button id="paper" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4zM13 5v2m0 2v2m0 2v2"/></svg>Tickets only</button>
-</div></div>
-<section id="grid" aria-label="Movie tickets"></section>
-<footer><div id="hint">Select a ticket for a closer look. Use ← and → to browse.</div>
-<div class="credits" aria-label="Credits"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTg1LjA0IDEzMy40Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iNjYuNyIgeDI9IjE4NS4wNCIgeTI9IjY2LjciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5MGNlYTEiLz48c3RvcCBvZmZzZXQ9IjAuNTYiIHN0b3AtY29sb3I9IiMzY2JlYzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMGIzZTUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+QXNzZXQgNDwvdGl0bGU+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9IkxheWVyXzEtMiIgZGF0YS1uYW1lPSJMYXllciAxIj48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MS4wNiw2Ni43aDBBMTcuNjcsMTcuNjcsMCwwLDEsNjguNzMsNDloLS4xQTE3LjY3LDE3LjY3LDAsMCwxLDg2LjMsNjYuN2gwQTE3LjY3LDE3LjY3LDAsMCwxLDY4LjYzLDg0LjM3aC4xQTE3LjY3LDE3LjY3LDAsMCwxLDUxLjA2LDY2LjdabTgyLjY3LTMxLjMzaDMyLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTg0LjMsMTcuN2gwQTE3LjY3LDE3LjY3LDAsMCwwLDE2Ni42MywwaC0zMi45QTE3LjY3LDE3LjY3LDAsMCwwLDExNi4wNiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMTMzLjczLDM1LjM3Wm0tMTEzLDk4aDYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTAyLjMsMTE1LjdoMEExNy42NywxNy42NywwLDAsMCw4NC42Myw5OEgyMC43M0ExNy42NywxNy42NywwLDAsMCwzLjA2LDExNS43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjAuNzMsMTMzLjM3Wm04My45Mi00OWg2LjI1TDEyNS41LDQ5aC04LjM1bC04LjksMjMuMmgtLjFMOTkuNCw0OUg5MC41Wm0zMi40NSwwaDcuOFY0OWgtNy44Wm0yMi4yLDBoMjQuOTVWNzcuMkgxNjcuMVY3MGgxNS4zNVY2Mi44SDE2Ny4xVjU2LjJoMTYuMjVWNDloLTI0Wk0xMC4xLDM1LjRoNy44VjYuOUgyOFYwSDBWNi45SDEwLjFaTTM5LDM1LjRoNy44VjIwLjFINjEuOVYzNS40aDcuOFYwSDYxLjlWMTMuMkg0Ni43NVYwSDM5Wm00MS4yNSwwaDI1VjI4LjJIODhWMjFoMTUuMzVWMTMuOEg4OFY3LjJoMTYuMjVWMGgtMjRabS03OSw0OUg5VjU3LjI1aC4xbDksMjcuMTVIMjRsOS4zLTI3LjE1aC4xVjg0LjRoNy44VjQ5SDI5LjQ1bC04LjIsMjMuMWgtLjFMMTMsNDlIMS4yWm0xMTIuMDksNDlIMTI2YTI0LjU5LDI0LjU5LDAsMCwwLDcuNTYtMS4xNSwxOS41MiwxOS41MiwwLDAsMCw2LjM1LTMuMzcsMTYuMzcsMTYuMzcsMCwwLDAsNC4zNy01LjVBMTYuOTEsMTYuOTEsMCwwLDAsMTQ2LDExNS44YTE4LjUsMTguNSwwLDAsMC0xLjY4LTguMjUsMTUuMSwxNS4xLDAsMCwwLTQuNTItNS41M0ExOC41NSwxOC41NSwwLDAsMCwxMzMuMDcsOTksMzMuNTQsMzMuNTQsMCwwLDAsMTI1LDk4SDExMy4yOVptNy44MS0yOC4yaDQuNmExNy40MywxNy40MywwLDAsMSw0LjY3LjYyLDExLjY4LDExLjY4LDAsMCwxLDMuODgsMS44OCw5LDksMCwwLDEsMi42MiwzLjE4LDkuODcsOS44NywwLDAsMSwxLDQuNTIsMTEuOTIsMTEuOTIsMCwwLDEtMSw1LjA4LDguNjksOC42OSwwLDAsMS0yLjY3LDMuMzQsMTAuODcsMTAuODcsMCwwLDEtNCwxLjgzLDIxLjU3LDIxLjU3LDAsMCwxLTUsLjU1SDEyMS4xWm0zNi4xNCwyOC4yaDE0LjVhMjMuMTEsMjMuMTEsMCwwLDAsNC43My0uNSwxMy4zOCwxMy4zOCwwLDAsMCw0LjI3LTEuNjUsOS40Miw5LjQyLDAsMCwwLDMuMS0zLDguNTIsOC41MiwwLDAsMCwxLjItNC42OCw5LjE2LDkuMTYsMCwwLDAtLjU1LTMuMiw3Ljc5LDcuNzksMCwwLDAtMS41Ny0yLjYyLDguMzgsOC4zOCwwLDAsMC0yLjQ1LTEuODUsMTAsMTAsMCwwLDAtMy4xOC0xdi0uMWE5LjI4LDkuMjgsMCwwLDAsNC40My0yLjgyLDcuNDIsNy40MiwwLDAsMCwxLjY3LTUsOC4zNCw4LjM0LDAsMCwwLTEuMTUtNC42NSw3Ljg4LDcuODgsMCwwLDAtMy0yLjczLDEyLjksMTIuOSwwLDAsMC00LjE3LTEuMywzNC40MiwzNC40MiwwLDAsMC00LjYzLS4zMmgtMTMuMlptNy44LTI4LjhoNS4zYTEwLjc5LDEwLjc5LDAsMCwxLDEuODUuMTcsNS43Nyw1Ljc3LDAsMCwxLDEuNy41OCwzLjMzLDMuMzMsMCwwLDEsMS4yMywxLjEzLDMuMjIsMy4yMiwwLDAsMSwuNDcsMS44MiwzLjYzLDMuNjMsMCwwLDEtLjQyLDEuOCwzLjM0LDMuMzQsMCwwLDEtMS4xMywxLjIsNC43OCw0Ljc4LDAsMCwxLTEuNTcuNjUsOC4xNiw4LjE2LDAsMCwxLTEuNzguMkgxNjVabTAsMTQuMTVoNS45YTE1LjEyLDE1LjEyLDAsMCwxLDIuMDUuMTUsNy44Myw3LjgzLDAsMCwxLDIsLjU1LDQsNCwwLDAsMSwxLjU4LDEuMTcsMy4xMywzLjEzLDAsMCwxLC42MiwyLDMuNzEsMy43MSwwLDAsMS0uNDcsMS45NSw0LDQsMCwwLDEtMS4yMywxLjMsNC43OCw0Ljc4LDAsMCwxLTEuNjcuNyw4LjkxLDguOTEsMCwwLDEtMS44My4yaC03WiIvPjwvZz48L2c+PC9zdmc+" alt="TMDB"><div>Movie posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</div></div></footer>
-</main>
-<dialog id="modal" aria-label="Ticket viewer">
-<div class="bar"><span id="index" class="num"></span><span id="caption"></span><button id="switch">View ticket</button><button id="close">Close ×</button></div>
-<div id="viewer"><img id="large" hidden alt="Scanned ticket"></div>
-<nav><button id="prev">← Prev</button><a id="save" download>Save ticket PNG</a><button id="next">Next →</button></nav>
-</dialog>
-<script type="application/json" id="records">`;
-const GALLERY_FOOT=`<\/script>
-<script>
-const $=id=>document.getElementById(id),cards=JSON.parse($('records').textContent);
-$('records').remove();
-const grid=$('grid'),modal=$('modal'),viewer=$('viewer'),large=$('large');
-const fmt=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
-const pad=n=>String(n).padStart(2,'0');
-function el(tag,cls,text){
- const node=document.createElement(tag);if(cls)node.className=cls;
- if(text)node.textContent=text;return node;
-}
-function stat(n,word){return n+' '+word+(n===1?'':'s')}
-$('stats').append(stat(cards.length,'ticket'),el('i'),stat(new Set(cards.map(c=>c.title)).size,'film'));
-function dateText(c,i){
- const date=new Date(c.date+'T00:00:00Z');
- return Number.isNaN(date.getTime())?'Ticket '+pad(i+1):fmt.format(date);
-}
-function pair(c,i,big=false){
- const frame=el(big?'div':'button','pair plain'),color=el('div','color');
- const title=el('div','title'),details=el('div','details'),scan=el('img','stub');
- const size=c.title.length>39?'long':c.title.length>20?'medium':'';
- title.append(el('span','date',dateText(c,i)),el('strong',size,c.title));
- for(const [key,value] of [['Screen',c.screen],['Seat',c.seat]]){
-  if(!value)continue;
-  const fact=el('div','fact');fact.append(el('span','',key),value);details.append(fact);
- }
- details.append(el('span','serial','Nº '+pad(i+1)));
- scan.src=c.ticket;scan.alt='Ticket for '+c.title;
- frame.append(color,title,details,scan);
- if(c.poster&&/^\\/[a-zA-Z0-9_-]{5,90}\\.(jpe?g|png|webp)$/.test(c.poster)){
-  const art=el('img','poster');
-  art.alt='';art.referrerPolicy='no-referrer';art.crossOrigin='anonymous';art.decoding='async';
-  if(!big&&i>=6)art.loading='lazy';
-  // Keep the ticket at full size until a poster is actually available.
-  art.onload=()=>{
-   const wash=art.cloneNode();wash.className='wash';
-   color.replaceChildren(wash);frame.classList.remove('plain');
-  };
-  art.onerror=()=>{
-   art.remove();c.poster='';
-   if(big&&frame.isConnected){showPaper=true;draw()}
-  };
-  art.src='https://image.tmdb.org/t/p/w780'+c.poster;
-  frame.append(art);
- }
- return frame;
-}
-let current=0,ticketOnly=false,showPaper=false;
-function draw(){
- const c=cards[current];
- viewer.querySelector('.pair')?.remove();viewer.classList.remove('zoom');viewer.scrollTo(0,0);
- const single=showPaper||!c.poster;
- large.hidden=!single;
- if(single)large.src=c.ticket;
- else{
-  const view=pair(c,current,true);
-  view.onclick=()=>{showPaper=true;draw()};
-  viewer.append(view);
- }
- $('switch').hidden=!c.poster;
- $('switch').textContent=single?'View poster':'View ticket';
- $('save').href=c.ticket;$('save').download=c.name;
- $('index').textContent=pad(current+1)+' / '+pad(cards.length);
- $('caption').textContent=c.title+' · '+dateText(c,current);
-}
-function openCard(i){
- current=(i+cards.length)%cards.length;draw();
- if(!modal.open)modal.showModal();
-}
-function mode(only){
- ticketOnly=only;grid.classList.toggle('only',only);
- $('paper').setAttribute('aria-pressed',String(only));$('art').setAttribute('aria-pressed',String(!only));
-}
-cards.forEach((c,i)=>{
- const node=pair(c,i);
- node.onclick=()=>{showPaper=ticketOnly||node.classList.contains('plain');openCard(i)};
- grid.append(node);
-});
-$('views').hidden=!cards.some(c=>c.poster);
-$('paper').onclick=()=>mode(true);$('art').onclick=()=>mode(false);
-$('switch').onclick=()=>{showPaper=!showPaper;draw()};
-$('prev').onclick=()=>openCard(current-1);$('next').onclick=()=>openCard(current+1);
-$('close').onclick=()=>modal.close();large.onclick=()=>viewer.classList.toggle('zoom');
-viewer.onclick=e=>{if(e.target===viewer)modal.close()};
-document.addEventListener('keydown',e=>{
- if(!modal.open)return;
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();openCard(current+(e.key==='ArrowLeft'?-1:1))}
-});
-<\/script>
-</body></html>
-`;
+const GALLERY_HEAD="<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"referrer\" content=\"no-referrer\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data: https://image.tmdb.org/t/p/ https://images.metahub.space/; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n<title>My movie tickets · Ticket Cut</title>\n<style>\n*{box-sizing:border-box}\n[hidden]{display:none!important}\n:root{color-scheme:dark;--paper:#faf5ec;--accent:#ff865e;--muted:#b6b1a9;--edge:#ffffff23}\nbody{margin:0;background:#111110;color:var(--paper);font:15px/1.45 \"Segoe UI\",sans-serif}\nmain{width:min(92%,1650px);margin:auto}\nbutton,a{color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0;text-decoration:none}\nbutton:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}\nheader,footer,.bar,nav,.views,.brand,.count,.intro{display:flex;align-items:center;gap:12px}\nheader,footer,.bar,nav,.intro{justify-content:space-between}\nheader{border-bottom:1px solid var(--edge);padding:23px 0}\n.brand{font:700 23px/1 Georgia,serif;letter-spacing:-.05em;gap:10px}\n.brand svg{width:29px;height:25px;transform:rotate(-11deg)}\n.count,.date,.serial,.num,.minor{font:600 12px/1.4 Consolas,\"Courier New\",monospace;text-transform:uppercase;letter-spacing:.1em}\n.count,.minor{color:var(--muted)}\n.count i{width:4px;height:4px;background:var(--accent);border-radius:50%}\n.intro{padding:clamp(23px,3.8vw,60px) 0 clamp(24px,2.7vw,42px);align-items:baseline}\nh1{margin:0;font:normal clamp(40px,4.8vw,82px)/1.04 Georgia,serif;letter-spacing:-.053em}\nh1 em{color:var(--accent);font-weight:400}\n.views{align-self:center;gap:2px;border-radius:12px;padding:4px;background:#20201f;border:1px solid var(--edge)}\n.views button,nav button,nav a,.bar button{font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:9px 15px;white-space:nowrap}\n.views button{color:#c9c5bd}\n.views button[aria-pressed=true]{background:var(--paper);color:#191917}\n.views svg,nav svg,.bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.55vw,28px)}\n#grid:has(>:only-child){grid-template-columns:minmax(0,min(100%,880px));justify-content:center}\n#grid:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}\n.pair{display:block;position:relative;isolation:isolate;width:100%;min-width:0;overflow:hidden;background:#262325;text-align:left;border-radius:12px;box-shadow:0 2px 8px #0003;transition:transform .2s ease}\n.pair:after{content:\"\";position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff20;z-index:4;pointer-events:none}\nbutton.pair:hover{transform:translateY(-3px)}\n.pair canvas{display:block;width:100%;height:auto}\n#grid{align-items:center}\nfooter{padding:26px 0 42px;margin-top:36px;gap:26px;border-top:1px solid var(--edge);color:var(--muted);font-size:12px}\n.credits{display:flex;align-items:center;gap:12px;max-width:470px}\n.credits img{width:48px;height:auto}\ndialog{background:#0d0c0cf7;border:none;margin:0;color:var(--paper);width:100vw;height:100dvh;max-height:none;max-width:none;padding:18px 3.5vw}\ndialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px}\nbody:has(dialog[open]){overflow:hidden}\ndialog::backdrop{background:#0c0b0b}\n.bar,nav{width:min(100%,1150px);margin:auto;min-width:0}\nnav button,nav a,.bar button{border:1px solid #fff3}\nnav a{background:var(--paper);color:#161616}\nnav button:hover,.bar button:hover{background:#fff2}\n#viewer{min-height:0;min-width:0;overflow:auto;display:flex;align-items:center;justify-content:safe center}\n#viewer .pair{flex:none;width:min(100%,1100px,calc((100dvh - 166px)*1.3333));cursor:zoom-in}\n#large{margin:auto;max-height:100%;max-width:100%;filter:drop-shadow(0 3px 12px #0005);cursor:zoom-in}\n#viewer.zoom{align-items:flex-start;justify-content:flex-start}\n#viewer.zoom #large{max-width:none;max-height:none;width:max(760px,65vw);cursor:zoom-out}\n#caption{min-width:0;flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}\n#switch{margin-left:auto}\n.num{color:var(--accent)}\n@media(max-width:1140px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:700px){\n main{width:92%}header{padding:18px 0}.brand{font-size:20px}.count,.minor{font-size:10px;gap:6px}\n .intro{align-items:start;flex-direction:column;gap:18px}.views{align-self:start}.views button{padding:7px 12px}\n #grid,#grid:has(>:nth-child(2):last-child){grid-template-columns:minmax(0,1fr)}\n footer{flex-direction:column;align-items:start;gap:18px}\n .bar{flex-wrap:wrap;gap:8px}#caption{order:5;flex-basis:100%;font-size:13px}\n nav{gap:4px}nav button,nav a,.bar button{padding:8px 10px;font-size:12px;gap:5px}\n #viewer .pair{width:min(100%,calc((100dvh - 192px)*1.3333))}\n}\n@media(prefers-reduced-motion:reduce){.pair{transition:none}button.pair:hover{transform:none}}\n</style>\n</head>\n<body>\n<main>\n<header><div class=\"brand\"><svg viewBox=\"0 0 38 30\" aria-hidden=\"true\"><path fill=\"#ff865e\" d=\"M1 3h36v8a4 4 0 0 0 0 8v8H1v-8a4 4 0 0 0 0-8z\"/><path stroke=\"#6f3021\" stroke-dasharray=\"3 2\" d=\"M26 3v24\"/><path fill=\"#241d18\" d=\"m14 8 2.1 4.5 5 .6-3.7 3.4.9 5-4.3-2.4-4.4 2.4.9-5-3.7-3.4 5-.6z\"/></svg>Ticket Cut</div><div class=\"count\" id=\"stats\"></div></header>\n<div class=\"intro\"><h1>My movie <em>tickets</em></h1><div class=\"views\" id=\"views\" role=\"group\" aria-label=\"Gallery view\">\n<button id=\"art\" aria-pressed=\"true\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><rect x=\"1.7\" y=\"2.5\" width=\"16.6\" height=\"15\" rx=\"2\"/><path d=\"M9 3v14M5 7h1m-1 3h1m-1 3h1\"/></svg>Designs</button>\n<button id=\"paper\" aria-pressed=\"false\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M2 4h16v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4zM13 5v2m0 2v2m0 2v2\"/></svg>Tickets only</button>\n</div></div>\n<section id=\"grid\" aria-label=\"Movie tickets\"></section>\n<footer><div id=\"hint\">Select a ticket for a closer look. Use ← and → to browse.</div>\n<div class=\"credits\" aria-label=\"Credits\"><img src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTg1LjA0IDEzMy40Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iNjYuNyIgeDI9IjE4NS4wNCIgeTI9IjY2LjciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5MGNlYTEiLz48c3RvcCBvZmZzZXQ9IjAuNTYiIHN0b3AtY29sb3I9IiMzY2JlYzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMGIzZTUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+QXNzZXQgNDwvdGl0bGU+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9IkxheWVyXzEtMiIgZGF0YS1uYW1lPSJMYXllciAxIj48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MS4wNiw2Ni43aDBBMTcuNjcsMTcuNjcsMCwwLDEsNjguNzMsNDloLS4xQTE3LjY3LDE3LjY3LDAsMCwxLDg2LjMsNjYuN2gwQTE3LjY3LDE3LjY3LDAsMCwxLDY4LjYzLDg0LjM3aC4xQTE3LjY3LDE3LjY3LDAsMCwxLDUxLjA2LDY2LjdabTgyLjY3LTMxLjMzaDMyLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTg0LjMsMTcuN2gwQTE3LjY3LDE3LjY3LDAsMCwwLDE2Ni42MywwaC0zMi45QTE3LjY3LDE3LjY3LDAsMCwwLDExNi4wNiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMTMzLjczLDM1LjM3Wm0tMTEzLDk4aDYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTAyLjMsMTE1LjdoMEExNy42NywxNy42NywwLDAsMCw4NC42Myw5OEgyMC43M0ExNy42NywxNy42NywwLDAsMCwzLjA2LDExNS43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjAuNzMsMTMzLjM3Wm04My45Mi00OWg2LjI1TDEyNS41LDQ5aC04LjM1bC04LjksMjMuMmgtLjFMOTkuNCw0OUg5MC41Wm0zMi40NSwwaDcuOFY0OWgtNy44Wm0yMi4yLDBoMjQuOTVWNzcuMkgxNjcuMVY3MGgxNS4zNVY2Mi44SDE2Ny4xVjU2LjJoMTYuMjVWNDloLTI0Wk0xMC4xLDM1LjRoNy44VjYuOUgyOFYwSDBWNi45SDEwLjFaTTM5LDM1LjRoNy44VjIwLjFINjEuOVYzNS40aDcuOFYwSDYxLjlWMTMuMkg0Ni43NVYwSDM5Wm00MS4yNSwwaDI1VjI4LjJIODhWMjFoMTUuMzVWMTMuOEg4OFY3LjJoMTYuMjVWMGgtMjRabS03OSw0OUg5VjU3LjI1aC4xbDksMjcuMTVIMjRsOS4zLTI3LjE1aC4xVjg0LjRoNy44VjQ5SDI5LjQ1bC04LjIsMjMuMWgtLjFMMTMsNDlIMS4yWm0xMTIuMDksNDlIMTI2YTI0LjU5LDI0LjU5LDAsMCwwLDcuNTYtMS4xNSwxOS41MiwxOS41MiwwLDAsMCw2LjM1LTMuMzcsMTYuMzcsMTYuMzcsMCwwLDAsNC4zNy01LjVBMTYuOTEsMTYuOTEsMCwwLDAsMTQ2LDExNS44YTE4LjUsMTguNSwwLDAsMC0xLjY4LTguMjUsMTUuMSwxNS4xLDAsMCwwLTQuNTItNS41M0ExOC41NSwxOC41NSwwLDAsMCwxMzMuMDcsOTksMzMuNTQsMzMuNTQsMCwwLDAsMTI1LDk4SDExMy4yOVptNy44MS0yOC4yaDQuNmExNy40MywxNy40MywwLDAsMSw0LjY3LjYyLDExLjY4LDExLjY4LDAsMCwxLDMuODgsMS44OCw5LDksMCwwLDEsMi42MiwzLjE4LDkuODcsOS44NywwLDAsMSwxLDQuNTIsMTEuOTIsMTEuOTIsMCwwLDEtMSw1LjA4LDguNjksOC42OSwwLDAsMS0yLjY3LDMuMzQsMTAuODcsMTAuODcsMCwwLDEtNCwxLjgzLDIxLjU3LDIxLjU3LDAsMCwxLTUsLjU1SDEyMS4xWm0zNi4xNCwyOC4yaDE0LjVhMjMuMTEsMjMuMTEsMCwwLDAsNC43My0uNSwxMy4zOCwxMy4zOCwwLDAsMCw0LjI3LTEuNjUsOS40Miw5LjQyLDAsMCwwLDMuMS0zLDguNTIsOC41MiwwLDAsMCwxLjItNC42OCw5LjE2LDkuMTYsMCwwLDAtLjU1LTMuMiw3Ljc5LDcuNzksMCwwLDAtMS41Ny0yLjYyLDguMzgsOC4zOCwwLDAsMC0yLjQ1LTEuODUsMTAsMTAsMCwwLDAtMy4xOC0xdi0uMWE5LjI4LDkuMjgsMCwwLDAsNC40My0yLjgyLDcuNDIsNy40MiwwLDAsMCwxLjY3LTUsOC4zNCw4LjM0LDAsMCwwLTEuMTUtNC42NSw3Ljg4LDcuODgsMCwwLDAtMy0yLjczLDEyLjksMTIuOSwwLDAsMC00LjE3LTEuMywzNC40MiwzNC40MiwwLDAsMC00LjYzLS4zMmgtMTMuMlptNy44LTI4LjhoNS4zYTEwLjc5LDEwLjc5LDAsMCwxLDEuODUuMTcsNS43Nyw1Ljc3LDAsMCwxLDEuNy41OCwzLjMzLDMuMzMsMCwwLDEsMS4yMywxLjEzLDMuMjIsMy4yMiwwLDAsMSwuNDcsMS44MiwzLjYzLDMuNjMsMCwwLDEtLjQyLDEuOCwzLjM0LDMuMzQsMCwwLDEtMS4xMywxLjIsNC43OCw0Ljc4LDAsMCwxLTEuNTcuNjUsOC4xNiw4LjE2LDAsMCwxLTEuNzguMkgxNjVabTAsMTQuMTVoNS45YTE1LjEyLDE1LjEyLDAsMCwxLDIuMDUuMTUsNy44Myw3LjgzLDAsMCwxLDIsLjU1LDQsNCwwLDAsMSwxLjU4LDEuMTcsMy4xMywzLjEzLDAsMCwxLC42MiwyLDMuNzEsMy43MSwwLDAsMS0uNDcsMS45NSw0LDQsMCwwLDEtMS4yMywxLjMsNC43OCw0Ljc4LDAsMCwxLTEuNjcuNyw4LjkxLDguOTEsMCwwLDEtMS44My4yaC03WiIvPjwvZz48L2c+PC9zdmc+\" alt=\"TMDB\"><div>Logos and backdrops from MetaHub. Movie posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</div></div></footer>\n</main>\n<dialog id=\"modal\" aria-label=\"Ticket viewer\">\n<div class=\"bar\"><span id=\"index\" class=\"num\"></span><span id=\"caption\"></span><button id=\"switch\">View ticket</button><button id=\"close\">Close ×</button></div>\n<div id=\"viewer\"><img id=\"large\" hidden alt=\"Scanned ticket\"></div>\n<nav><button id=\"prev\">← Prev</button><a id=\"save\" download>Save ticket PNG</a><button id=\"next\">Next →</button></nav>\n</dialog>\n<script type=\"application/json\" id=\"records\">";
+const GALLERY_FOOT="<\/script>\n<script>\n// One renderer for the editor, full-resolution PNGs and HTML gallery.\nconst Art=(()=>{\n const defaults={layout:'split',ratio:'4:3',mode:'logo',face:'serif',date:true,angle:-3,\n  size:100,logoSize:100,opacity:100,shade:55,focus:50,zoom:100,vertical:50,\n  paper:'#19191d',ink:'#fff8ed',accent:'#ffcc97',tx:0,ty:0,lx:0,ly:0,dx:0,dy:0};\n const ranges={angle:[-30,30],size:[25,175],logoSize:[35,175],opacity:[0,100],shade:[0,100],\n  focus:[0,100],vertical:[0,100],zoom:[100,230]};\n const options={layout:['split','cinema','stub'],ratio:['4:3','16:9','1:1','4:5'],mode:['logo','white','text','hide'],face:['serif','sans','mono']};\n const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));\n function style(raw){\n  const s={...defaults};\n  for(const k of Object.keys(s)){\n   const v=raw?.[k];if(typeof v!==typeof s[k])continue;\n   if(options[k]){if(options[k].includes(v))s[k]=v}\n   else if(typeof v==='number'&&Number.isFinite(v))s[k]=clamp(v,...(ranges[k]||[-100,100]));\n   else if(typeof v==='boolean'||/^#[a-f0-9]{6}$/i.test(v))s[k]=v;\n  }\n  return s;\n }\n const ratio=s=>{const [a,b]=s.ratio.split(':');return a/b};\n const fmt=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});\n const cache=new Map();\n function image(src){\n  if(!src)return Promise.resolve(null);\n  if(cache.has(src))return cache.get(src);\n  const online=src.startsWith('https:');\n  const task=new Promise(resolve=>{\n   const im=new Image();im.referrerPolicy='no-referrer';if(online)im.crossOrigin='anonymous';\n   const done=ok=>{clearTimeout(timer);im.onload=im.onerror=null;resolve(ok?im:null)};\n   const timer=setTimeout(()=>done(false),15000);\n   im.onload=()=>done(im.naturalWidth>4&&im.naturalHeight>4);\n   im.onerror=()=>done(false);im.src=src;\n  });\n  if(online){\n   cache.set(src,task);\n   if(cache.size>18)cache.delete(cache.keys().next().value);\n   task.then(img=>{if(!img&&cache.get(src)===task)cache.delete(src)});\n  }\n  return task;\n }\n function sources(c,s){\n  const publicID=/^tt[0-9]{7,10}$/.test(c.imdb)?c.imdb:'';\n  const meta=type=>publicID?'https://images.metahub.space/'+type+'/medium/'+publicID+'/img':'';\n  const poster=/^\\/[a-zA-Z0-9_-]{5,90}\\.(?:jpe?g|png|webp)$/.test(c.poster)?'https://image.tmdb.org/t/p/w780'+c.poster:'';\n  const logo=s.mode==='logo'||s.mode==='white';\n  return {poster:poster||meta('poster'),scene:s.layout==='cinema'?meta('background'):'',logo:logo?meta('logo'):''};\n }\n async function load(c,s){\n  const urls=sources(c,s);\n  const [ticket,poster,scene,logo]=await Promise.all([image(c.ticket),image(urls.poster),image(urls.scene),image(urls.logo)]);\n  return {ticket,poster,scene,logo};\n }\n function fitText(ctx,text,w,h,size,face,maxLines){\n  let lines=[];\n  for(let step=0;step<32;step++,size*=.91){\n   ctx.font=face.replace('@',size+'px');\n   lines=[];let line='';\n   for(const word of text.split(/\\s+/)){\n    const next=line?line+' '+word:word;\n    if(line&&ctx.measureText(next).width>w){lines.push(line);line=word}else line=next;\n   }\n   if(line)lines.push(line);\n   if(lines.length<=maxLines&&lines.length*size*1.1<=h&&lines.every(l=>ctx.measureText(l).width<=w))break;\n  }\n  const lh=size*1.09;\n  lines.forEach((line,i)=>ctx.fillText(line,0,(i+.5-lines.length/2)*lh,w));\n }\n function render(canvas,c,assets,width=2000,only=false){\n  const s=style(c.style),W=1600,H=W/ratio(s),U=Math.min(W,H*1.32);\n  const h=Math.round(width/ratio(s));\n  if(canvas.width!==width||canvas.height!==h){canvas.width=width;canvas.height=h}\n  const g=canvas.getContext('2d'),boxes={};\n  g.setTransform(width/W,0,0,h/H,0,0);g.clearRect(0,0,W,H);\n  g.imageSmoothingQuality='high';\n  const {ticket,poster,scene,logo}=assets,stub=s.layout==='stub',wide=s.layout==='cinema';\n  const art=wide?scene||poster:poster;\n  const narrow=H>W,edge=stub?.545:narrow?.47:.5,split=W*edge;\n  const cx=!art&&!stub?W*.5:wide?W*.245:split*.5;\n  function fill(color,x=0,y=0,w=W,h=H){g.fillStyle=color;g.fillRect(x,y,w,h)}\n  function cover(img,x,y,w,h,zoom=100){\n   const k=Math.max(w/img.width,h/img.height)*zoom/100;\n   const a=img.width*k,b=img.height*k;\n   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();\n   g.drawImage(img,x+(w-a)*s.focus/100,y+(h-b)*s.vertical/100,a,b);g.restore();\n  }\n  function layer(k,x,y,w,h,draw){\n   x=clamp(x+W*s[k+'x']/100,w/2+14,W-w/2-14);\n   y=clamp(y+H*s[k+'y']/100,h/2+14,H-h/2-14);\n   boxes[k]={x:x/W,y:y/H,w:w/W,h:h/H};\n   g.save();g.translate(x,y);draw();g.restore();\n  }\n  if(art&&!only){\n   g.save();\n   if(wide)cover(art,0,0,W,H,s.zoom);\n   else if(stub)cover(art,split+36,36,W-split-72,H-72,s.zoom);\n   else{\n    cover(art,split-60,0,W-split+60,H,s.zoom);\n    // Feather the left edge over an enlarged, blurred copy of this same poster.\n    const seam=g.createLinearGradient(split-60,0,split+90,0);\n    seam.addColorStop(0,'#000');seam.addColorStop(1,'#0000');\n    g.globalCompositeOperation='destination-out';fill(seam);\n    g.globalCompositeOperation='destination-over';g.filter='blur('+Math.max(4,width*.028)+'px)';\n    cover(art,-135,-135,W+270,H+270);\n   }\n   g.restore();\n   g.save();g.globalCompositeOperation='destination-over';fill(s.paper);g.restore();\n   g.globalAlpha=1-s.opacity/100;fill(s.paper);g.globalAlpha=1;\n   if(!stub){\n    const dark=g.createLinearGradient(0,0,W,0),a=s.shade/100;\n    dark.addColorStop(0,s.paper);dark.addColorStop(wide?.35:.46,s.paper+'dc');\n    dark.addColorStop(wide?.88:.54,s.paper+'00');\n    g.globalAlpha=a;fill(dark);g.globalAlpha=1;\n   }else{g.globalAlpha=s.shade/370;fill(s.paper,split+36,36,W-split-72,H-72);g.globalAlpha=1}\n  }else{\n   fill(s.paper);\n   const grad=g.createRadialGradient(W*.76,H*.29,0,W*.76,H*.29,W*.75);\n   grad.addColorStop(0,s.accent+'43');grad.addColorStop(1,s.paper+'00');fill(grad);\n  }\n  g.textAlign='center';g.textBaseline='middle';\n  if(stub&&!only){\n   g.strokeStyle=s.accent;g.globalAlpha=.6;g.lineWidth=2;g.setLineDash([12,14]);g.beginPath();g.moveTo(split,0);g.lineTo(split,H);g.stroke();g.globalAlpha=1;g.setLineDash([]);\n   g.save();g.globalCompositeOperation='destination-out';\n   for(const y of [0,H]){g.beginPath();g.arc(split,y,32,0,Math.PI*2);g.fill()}g.restore();\n  }\n  const date=new Date(c.date+'T00:00:00Z');\n  if(s.date&&!only&&Number.isFinite(date.getTime())){\n   const fs=U*.024;\n   layer('d',cx,H*.092,W*.29,fs*1.5,()=>{\n    g.font='bold '+fs+'px Consolas,monospace';g.fillStyle=s.accent;\n    const t=fmt.format(date).toUpperCase(),gap=fs*.72+g.measureText(t).width/2;\n    g.fillText(t,0,0);for(const x of [gap,-gap-fs*1.5])fill(s.accent,x,-1,fs*1.5,2);\n   });\n  }\n  const words=c.title||'',sub=c.caption||'';\n  if(!only&&(s.mode!=='hide'||sub)){\n   const maxW=(wide?.408:edge-.107)*W*s.logoSize/100,maxH=H*(sub?.188:.244)*s.logoSize/100;\n   const show=logo&&['logo','white'].includes(s.mode);\n   const scale=show?Math.min(maxW/logo.width,maxH/logo.height):1;\n   const w=show?logo.width*scale:maxW,lh=s.mode==='hide'?0:show?logo.height*scale:maxH;\n   const sh=sub?U*.057:0;\n   layer('l',cx,H*(s.date?.272:.215),Math.max(w,sub?maxW:0),lh+sh,()=>{\n    g.translate(0,-sh/2);g.shadowColor='#0007';g.shadowBlur=width*.012;g.shadowOffsetY=width*.002;\n    if(show){\n     if(s.mode==='white')g.filter='brightness(0) invert(1)';\n     g.drawImage(logo,-w/2,-lh/2,w,lh);g.filter='none';\n    }else if(s.mode!=='hide'){\n     g.fillStyle=s.ink;\n     fitText(g,words,w,maxH,U*.064*s.logoSize/100,{sans:'bold @ Arial,sans-serif',serif:'@ Georgia,serif',mono:'bold @ Consolas,monospace'}[s.face],4);\n    }\n    if(sub){g.translate(0,lh/2+sh*.57);g.fillStyle=s.ink;fitText(g,sub,maxW,sh*.95,U*.024,'italic @ Georgia,serif',2)}\n   });\n  }\n  if(ticket){\n   const scale=only?Math.min(W*.89/ticket.width,H*.87/ticket.height):\n     Math.min((split-130)/ticket.width,H*.494/ticket.height)*s.size/100;\n   const w=ticket.width*scale,h=ticket.height*scale,angle=only?0:s.angle*Math.PI/180;\n   const a=Math.abs(Math.cos(angle)),b=Math.abs(Math.sin(angle));\n   if(only){g.translate(W*.5,H*.5);g.drawImage(ticket,-w/2,-h/2,w,h)}\n   else layer('t',cx,H*.671,w*a+h*b,h*a+w*b,()=>{\n    g.rotate(angle);g.shadowColor='#0008';g.shadowBlur=width*.018;g.shadowOffsetY=width*.014;\n    g.drawImage(ticket,-w/2,-h/2,w,h);\n   });\n  }\n  return boxes;\n }\n return {style,defaults,load,render,ratio,sources,clamp};\n})();\nconst $=id=>document.getElementById(id),cards=JSON.parse($('records').textContent);\n$('records').remove();\nconst grid=$('grid'),modal=$('modal'),viewer=$('viewer'),large=$('large');\nconst fmt=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});\nconst pad=n=>String(n).padStart(2,'0');\nfunction el(tag,cls,text){\n const node=document.createElement(tag);if(cls)node.className=cls;\n if(text)node.textContent=text;return node;\n}\nfunction stat(n,word){return n+' '+word+(n===1?'':'s')}\n$('stats').append(stat(cards.length,'ticket'),el('i'),stat(new Set(cards.map(c=>c.title)).size,'film'));\nfunction dateText(c,i){\n const date=new Date(c.date+'T00:00:00Z');\n return Number.isNaN(date.getTime())?'Ticket '+pad(i+1):fmt.format(date);\n}\nconst observer=new IntersectionObserver(entries=>{\n for(const row of entries)if(row.isIntersecting){\n  observer.unobserve(row.target);row.target.repaint();\n }\n},{rootMargin:'350px'});\nfunction pair(c,i,big=false){\n const frame=el(big?'div':'button','pair'),surface=el('canvas');\n const style=Art.style(c.style),ratio=Art.ratio(style);\n frame.setAttribute('aria-label',c.title+' · '+dateText(c,i));\n frame.style.aspectRatio=String(ratio);\n if(big)frame.style.width='min(100%, 1160px, calc((100dvh - 202px)*'+ratio+'))';\n frame.append(surface);\n let generation=0;\n frame.repaint=async()=>{\n  const token=++generation,only=!big&&ticketOnly;\n  const images=await Art.load(only?{ticket:c.ticket}:c,style);\n  if(!frame.isConnected||token!==generation)return;\n  Art.render(surface,c,images,big?2000:Math.min(1440,Math.max(620,Math.round(frame.clientWidth*1.55))),only);\n };\n if(big)frame.repaint();else observer.observe(frame);\n return frame;\n}\nlet current=0,ticketOnly=false,showPaper=false;\nfunction draw(){\n const c=cards[current];\n viewer.querySelector('.pair')?.remove();viewer.classList.remove('zoom');viewer.scrollTo(0,0);\n const single=showPaper;\n large.hidden=!single;\n if(single)large.src=c.ticket;\n else{\n  const view=pair(c,current,true);\n  view.onclick=()=>{showPaper=true;draw()};\n  viewer.append(view);\n }\n $('switch').hidden=false;\n $('switch').textContent=single?'View design':'View ticket';\n $('save').href=c.ticket;$('save').download=c.name;\n $('index').textContent=pad(current+1)+' / '+pad(cards.length);\n $('caption').textContent=c.title+' · '+dateText(c,current);\n}\nfunction openCard(i){\n current=(i+cards.length)%cards.length;draw();\n if(!modal.open)modal.showModal();\n}\nfunction mode(only){\n ticketOnly=only;for(const item of grid.children){observer.unobserve(item);observer.observe(item)}\n $('paper').setAttribute('aria-pressed',String(only));$('art').setAttribute('aria-pressed',String(!only));\n}\ncards.forEach((c,i)=>{\n const node=pair(c,i);\n node.onclick=()=>{showPaper=ticketOnly;openCard(i)};\n grid.append(node);\n});\n\n$('paper').onclick=()=>mode(true);$('art').onclick=()=>mode(false);\n$('switch').onclick=()=>{showPaper=!showPaper;draw()};\n$('prev').onclick=()=>openCard(current-1);$('next').onclick=()=>openCard(current+1);\n$('close').onclick=()=>modal.close();large.onclick=()=>viewer.classList.toggle('zoom');\nviewer.onclick=e=>{if(e.target===viewer)modal.close()};\ndocument.addEventListener('keydown',e=>{\n if(!modal.open)return;\n if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();openCard(current+(e.key==='ArrowLeft'?-1:1))}\n});\n<\/script>\n</body></html>";
 // Posters are remote references, never bundled with the ticket pixels.
 function posterPath(value){
  return typeof value==='string'&&/^\/[a-zA-Z0-9_-]{5,90}\.(?:jpe?g|png|webp)$/.test(value)?value:'';
@@ -1152,36 +972,37 @@ function posterTitle(value){
 }
 async function galleryMovie(a){
  const title=posterTitle(a.film);
- if(!title||!onlineEnabled())return '';
+ if(!title||!onlineEnabled())return null;
  const exact=a.movie;
- if(exact?.source==='TMDB'&&exact.title===a.film&&posterPath(exact.poster))return exact.poster;
+ if(exact?.source==='TMDB'&&exact.title===a.film)return exact;
  const year=exact?.year||filmYear(a);
  const {records}=await tmdb.search(title,year);
  const wanted=exact?.id||a.savedMovieId;
- if(wanted)return posterPath(records.find(r=>r.id===wanted)?.poster);
+ if(wanted)return records.find(r=>r.id===wanted)||null;
  const q=filmKey(title);
  let matches=records.filter(r=>r.key===q||filmKey(r.original)===q);
  if(!matches.length)matches=records.filter(r=>r.bare===q);
  const sameYear=matches.filter(r=>year&&r.year===year);
  // Never use the closest fuzzy match for a poster or guess between remakes.
  const film=sameYear.length===1?sameYear[0]:matches.length===1&&!exact?.year?matches[0]:null;
- return posterPath(film?.poster);
+ return film;
 }
 function ticketData(blob){
  return new Promise((resolve,reject)=>{
   const f=new FileReader();f.onload=()=>resolve(f.result);f.onerror=()=>reject(f.error);f.readAsDataURL(blob);
  });
 }
-async function onlineGallery(entries,group){
+async function onlineGallery(entries,group,withLogos=false,port=null){
  const lookups=new Map(),cards=[];
  for(const [i,a] of group.entries()){
   message('Preparing gallery · '+(i+1)+' / '+group.length,true);
   const key=JSON.stringify([a.film,filmYear(a),a.movie?.id||a.savedMovieId,a.movie?.year]);
   if(!lookups.has(key))lookups.set(key,galleryMovie(a).catch(()=>''));
-  const [name,blob]=entries[i],poster=await lookups.get(key);
-  const {date,seat,screen}=a.auto||{};
-  cards.push({name,title:a.film||name.replace(/\.png$/i,''),date,seat,screen,poster,ticket:await ticketData(blob)});
+  const [name,blob]=entries[i],movie=await lookups.get(key);
+  cards.push({name,title:a.film||'',date:a.auto?.date||'',poster:posterPath(movie?.poster),imdb:withLogos?movie?.imdb||'':'',ticket:await ticketData(blob)});
+  if(port)port.postMessage({progress:i+1,total:group.length});
  }
+ if(port){port.postMessage({cards});port.close();return}
  const payload=JSON.stringify(cards).replaceAll('<','\\u003c');
  const count=cards.filter(c=>c.poster).length;
  const file=new Blob([GALLERY_HEAD,payload,GALLERY_FOOT],{type:'text/html;charset=utf-8'});
@@ -1513,13 +1334,13 @@ const tmdb=(()=>{
   try{
    const {stamp,rows}=await lookup(bucket(term)),matches=[];
    if(!onlineEnabled())return empty('Online lookup is off.');
-   for(const [id,title,date,original,weight,poster] of rows){
+   for(const [id,title,date,original,weight,poster,imdb] of rows){
     const key=filmKey(title),other=filmKey(original);
     const quality=Math.max(scoreMatch(key,q),scoreMatch(other,q),
      scoreMatch(bare(title),short),original?scoreMatch(bare(original),short):0);
     if(!quality)continue;
     const rank=quality+(year&&date===year?18:year&&date===year-1?7:0)+weight/8;
-    matches.push({title,original,year:date,key,bare:bare(title),source:'TMDB',rank,id,poster:posterPath(poster)});
+    matches.push({title,original,year:date,key,bare:bare(title),source:'TMDB',rank,id,poster:posterPath(poster),imdb:/^tt[0-9]{7,10}$/.test(imdb)?imdb:''});
    }
    matches.sort((a,b)=>b.rank-a.rank||b.year-a.year||a.id-b.id);
    const seen=new Set(),records=[];
@@ -1724,7 +1545,7 @@ function message(text,hold=false){
  if(!hold)timer=setTimeout(()=>$('msg').hidden=true,4800);
 }
 function lock(on){
- busy=on; $('workspace').inert=on; $('empty').inert=on;
+ busy=on;$('studioTab').disabled=on; $('workspace').inert=on; $('empty').inert=on;
 }
 function state(){
  $('empty').hidden=!!items.length;$('workspace').hidden=!items.length;
@@ -1816,6 +1637,8 @@ window.addEventListener('keydown',e=>{
 function syncBatch(){
  const checks=marked(),group=checks.length?checks:items,n=checks.length;
  const need=group.filter(needsAttention).length;
+ $('studioTab').textContent='Poster Studio'+(n?' ('+n+')':'')+' ↗';
+ $('studioTab').title='Open '+group.length+' cropped tickets in a new tab';
  syncTitleActions(checks);
  const clear=group.filter(a=>a.cut),allClear=clear.length>0&&clear.length===group.length;
  $('selectAll').checked=n>0&&n===items.length;
@@ -2677,13 +2500,44 @@ window.onpaste=e=>{if(!document.querySelector('dialog[open]')&&e.clipboardData?.
 window.ondragover=e=>{e.preventDefault();if(!busy)document.body.classList.add('drag')};
 window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drag')};
 
-async function download(batch,scope,ready,skipped=0){
+// Transfer only the selected PNGs to the dedicated designer. Never put scans in a URL.
+const studioPage=new URL('studio.html',location.protocol==='file:'?'https://shaded-dude.github.io/ticket-cut/':location.href);
+function openStudio(){
+ if(busy)return;
+ if(!navigator.onLine){message('Connect to the internet to open Poster Studio.');return}
+ if(!items.length){window.open(studioPage,'_blank','noopener');return}
+ const group=batchItems();
+ if(group.some(a=>a.review)){message('Confirm the flagged crops before opening Poster Studio.');return}
+ const token=crypto.randomUUID(),url=new URL(studioPage);
+ url.hash='from-scan-'+token;
+ const child=window.open(url,'_blank');
+ if(!child){message('Allow the new tab to open Poster Studio.');return}
+ const cleanup=()=>{clearTimeout(timeout);window.removeEventListener('message',ready)};
+ const timeout=setTimeout(()=>{cleanup();message('Poster Studio could not connect. Import a saved gallery from the new tab.')},30000);
+ function ready(event){
+  if(event.origin!==url.origin||event.source!==child||event.data!==token||event.ports.length!==1)return;
+  cleanup();
+  if(busy||group.some(a=>!items.includes(a))){event.ports[0].postMessage({error:'The selection changed. Reopen Poster Studio.'});return}
+  download('studio',group,undefined,0,event.ports[0]);
+ }
+ window.addEventListener('message',ready);
+}
+$('studioTab').onclick=openStudio;
+function chooseLogos(){
+ const dialog=$('artChoice');
+ return new Promise(ok=>{
+  dialog.returnValue='';
+  dialog.addEventListener('close',()=>ok(dialog.returnValue),{once:true});
+  dialog.showModal();
+ });
+}
+async function download(batch,scope,ready,skipped=0,port=null){
  if(busy||!selected)return;
  lock(true);
  try{
   const group=scope||(batch?batchItems():[selected]),entries=[],names=new Set();
   for(const [i,a] of group.entries()){
-   if(needsFilm(a))throw Error('Choose a movie title first.');
+   if(!port&&needsFilm(a))throw Error('Choose a movie title first.');
    if(a.review)throw Error('Confirm each flagged crop first.');
    let blob=!a.relocation&&ready?.get(a);
    if(!blob){
@@ -2694,10 +2548,13 @@ async function download(batch,scope,ready,skipped=0){
    }
    entries.push([entryName(a,batch,names),blob]);
   }
+  if(port){await onlineGallery(entries,group,true,port);message('Tickets sent to Poster Studio.');return}
   if(batch==='gallery'){
    const name=group.every(a=>a.cut)?'My transparent tickets.html':'My movie tickets.html';
    if(onlineEnabled()){
-    const {file,count}=await onlineGallery(entries,group);
+    message('');
+    const choice=await chooseLogos();if(!choice)return;
+    const {file,count}=await onlineGallery(entries,group,choice==='logos');
     save(file,name);
     message('Gallery ready · '+count+' of '+group.length+' tickets linked to online TMDB posters.');
     return;
@@ -2714,7 +2571,7 @@ async function download(batch,scope,ready,skipped=0){
    return;
   }else save(entries[0][1],entries[0][0]);
   message('');
- }catch(e){message('Could not export. '+e.message)}finally{lock(false)}
+ }catch(e){port?.postMessage({error:e.message});message('Could not export. '+e.message)}finally{lock(false)}
 }
 $('save').onclick=()=>download(false);
 $('all').onclick=()=>download(true);

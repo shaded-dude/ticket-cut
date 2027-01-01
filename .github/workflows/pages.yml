@@ -23,7 +23,7 @@ jobs:
       - name: Build title lookup from public TMDB files
         run: |
           python3 build_index.py
-          cp index.html site/index.html
+          python3 design/build.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
